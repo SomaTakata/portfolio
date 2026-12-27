@@ -33,5 +33,5 @@ https://somatakata.com の個人ポートフォリオ。経歴・作品・ニュ
 
 ## Architecture Principles
 - Feature-based organization (`src/features/`)
-- 型は `src/types/index.d.ts` と各 `src/components/shared/*` に置く
+- 型は `src/types/index.d.ts` に置く
 - 使われていないコンポーネントや依存は残さない
