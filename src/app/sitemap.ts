@@ -2,17 +2,9 @@ import type { MetadataRoute } from "next";
 import { siteConfig } from "@/constants/site.config";
 import { locales } from "@/i18n/config";
 
-const SECTIONS = [
-  "experience",
-  "works",
-  "news",
-  "skills",
-  "gallery",
-  "resume",
-];
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const paths = ["", ...SECTIONS.map((s) => `/${s}`)];
+  // 1ページにまとめたので、#付きの場所は載せない
+  const paths = ["", "/resume"];
   const pages = locales.flatMap((l) =>
     paths.map((p) => ({
       url: `${siteConfig.origin}/${l}${p}`,

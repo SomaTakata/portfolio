@@ -46,11 +46,7 @@ function bulletList(items: string[]): string {
 
 export function buildLlmsTxt(): string {
   const pages: [string, string, string][] = [
-    ["Home", `${ORIGIN}/en`, "Overview and navigation (English)"],
-    ["Experience", `${ORIGIN}/en/experience`, "Timeline of work experience"],
-    ["Works", `${ORIGIN}/en/works`, "Selected projects"],
-    ["News", `${ORIGIN}/en/news`, "Awards, articles and updates"],
-    ["Skills", `${ORIGIN}/en/skills`, "Technical skills"],
+    ["Home", `${ORIGIN}/en`, "Single page: about, experience, works, blog, arts and contacts (English)"],
     ["Home (Japanese)", `${ORIGIN}/ja`, "Japanese version of the site"],
     ["Resume (English PDF)", `${ORIGIN}${siteConfig.resume.en.href}`, "CV"],
     ["Resume (Japanese PDF)", `${ORIGIN}${siteConfig.resume.ja.href}`, "履歴書"],
