@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { NewsItem } from "@/components/shared/NewsItem";
+import type { NewsItem } from "@/types";
 import { ListPage } from "@/features/site/list-page";
 
 export default function Page() {

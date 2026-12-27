@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { ProjectItem } from "@/components/shared/ProjectItem";
+import type { ProjectItem } from "@/types";
 import { ListPage } from "@/features/site/list-page";
 import { firstSentence } from "@/features/site/text";
 

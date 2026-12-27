@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { TimelineItem } from "@/components/shared/TimelineItem";
+import type { TimelineItem } from "@/types";
 import { ListPage } from "@/features/site/list-page";
 
 export default function Page() {

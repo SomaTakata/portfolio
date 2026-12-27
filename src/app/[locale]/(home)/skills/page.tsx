@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { SkillItem } from "@/components/shared/SkillItem";
+import type { SkillItem } from "@/types";
 import { ListPage } from "@/features/site/list-page";
 
 export default function Page() {
