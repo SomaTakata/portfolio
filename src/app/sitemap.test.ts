@@ -7,7 +7,7 @@ const urls = sitemap().map((entry) => entry.url);
 describe("sitemap", () => {
   test("lists only the single page, the résumé and the LLM profiles", () => {
     expect(urls.toSorted()).toEqual(
-      ["/en", "/en/resume", "/ja", "/ja/resume", "/llms.txt", "/llms-full.txt"]
+      ["/en", "/en/resume", "/ja/resume", "/llms.txt", "/llms-full.txt"]
         .map((path) => `${siteConfig.origin}${path}`)
         .toSorted(),
     );

@@ -1,16 +1,13 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/constants/site.config";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  // 1ページにまとめたので、#付きの場所は載せない
-  const paths = ["", "/resume"];
-  const pages = locales.flatMap((l) =>
-    paths.map((p) => ({
-      url: `${siteConfig.origin}/${l}${p}`,
-      priority: p === "" ? 1 : 0.7,
-    })),
-  );
+  // 1ページにまとめたので、#付きの場所は載せない。/ja は canonical が /en なので載せない
+  const pages = [
+    { url: `${siteConfig.origin}/${defaultLocale}`, priority: 1 },
+    ...locales.map((l) => ({ url: `${siteConfig.origin}/${l}/resume`, priority: 0.7 })),
+  ];
   return [
     ...pages,
     { url: `${siteConfig.origin}/llms.txt`, priority: 0.5 },
