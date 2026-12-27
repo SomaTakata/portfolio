@@ -1,12 +1,12 @@
 # Portfolio Project Context
 
 ## Project Overview
-https://somatakata.com の個人ポートフォリオ。経歴・作品・ニュース・絵・履歴書を表示する（スキルはメニューに出さず /skills に残す）。見た目はライトのみ。バックエンドを持たない静的寄りのサイト。
+https://somatakata.com の個人ポートフォリオ。経歴・作品・ニュース・絵を1ページで見せ、履歴書は別ページ。見た目はライトのみ。バックエンドを持たない静的寄りのサイト。
 
 ## Tech Stack
 - **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS v4（新しい画面は `src/features/site/site.css`。shadcn/ui の Button は履歴書だけが使う）
+- **Styling**: Tailwind CSS v4（トップは `src/features/home/home.css`。shadcn/ui の Button は履歴書だけが使う）
 - **i18n**: next-intl (`en` / `ja`、`localePrefix: "always"`)
 - **Hosting**: Cloudflare Workers (`@opennextjs/cloudflare`)
 
@@ -18,12 +18,13 @@ https://somatakata.com の個人ポートフォリオ。経歴・作品・ニュ
 絵は `public/gallery/` に原本を置く。`predev` / `prebuild` の `scripts/generate-gallery-manifest.mjs` が表示用の webp（`public/gallery-web/`、git に含めない）と `src/features/paintings/manifest.ts`（コミットする）を作る。並び順は `src/features/paintings/painting-order.ts`（一覧に無い絵は先頭に出る）。
 
 ## 画面
-- `src/features/site/`: ロゴ・ヘッダ・一覧・トップ・404。700px 以下がスマホのデザイン。
-- `src/features/intro/`: トップの登場アニメ（素材は `public/intro/`、版番号つきで immutable）。最初の表示と再読み込みだけ流れる。
-- `src/features/paintings/`: 絵を1枚ずつ見せる画面。
-- 日本語の改行は BudouX（`phrase-tokens.ts`、サーバーだけ）。足りない語は `KEEP` に足す。
+- `src/features/home/`: `/en` と `/ja` の1ページ（ロゴ / About / Works / Blog / Arts / Contacts と、下に浮くメニュー）。`home-view.tsx` が要素を出し、`motion.ts` が id と class を手がかりに動かすので、名前を変えるときは両方直す。CSS は `home.css` で、他のページに漏らさないようすべて `.onepage` を通す。
+- トップの文のうち About、Works の説明、Blog の短い題名は `home-view.tsx` と `content.ts` に直接書く。`|` は折ってよい所（`<wbr>`）。ニュースを足したら `content.ts` の `BLOG_CARDS` に短い題名と写真（`public/site/works/`）を足す。
+- 絵の裏に出す題名と想いは `painting-notes.ts`。書いた番号の絵だけが裏返る。
+- `src/features/intro/`: 登場の花の移動量と動画の選び方（素材は `public/intro/`、版番号つきで immutable）。登場はトップを最初から開いたときだけ流れる。
+- `src/features/site/`: 404 とエラー画面、書体。
 - `/resume` だけは旧来の書体を `resume/layout.tsx` で読み込む。
-- `/{locale}/activity` は廃止し、`next.config.ts` で `/{locale}` へリダイレクトする。
+- 旧ページ（experience / works / news / skills / gallery）は `src/redirects.ts` でトップの該当する場所へ一時的にリダイレクトする。`/{locale}/activity` は `/{locale}` へ。
 
 ## Constraints
 - Workers には実行時のファイルシステムがない。`fs` でディレクトリを走査せず、必要ならビルド時にマニフェストを生成する。
