@@ -495,6 +495,16 @@
     font-size: 16px;
   }
 
+  /* 英語は長いので、幅に合わせて詰めて1行に収める。タップ領域の高さ（42.4px）は変えない */
+  html:lang(en) .nav {
+    column-gap: min(3.4vw, 20px);
+    font-size: clamp(13px, 3.7vw, 16px);
+  }
+
+  html:lang(en) .site .nav a {
+    padding-block: calc(21.2px - 0.7em);
+  }
+
   .hdr {
     flex-direction: column;
     gap: 14px;
