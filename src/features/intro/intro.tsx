@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flowerFlight } from "./flight";
+import { videoSources } from "./video-sources";
 
 type Phase = "pending" | "playing" | "done";
 
@@ -34,9 +35,18 @@ export function Intro({ children }: { children: React.ReactNode }) {
     let guard: ReturnType<typeof setTimeout>;
     let flying = false;
     let over = false;
+    // 静的アセットは Range に 200 を返し、iOS の Safari は <video src=URL> を再生できない。
+    // 丸ごと取得して blob の URL で渡す
+    const download = new AbortController();
+    let objectUrl: string | undefined;
+    const release = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = undefined;
+    };
 
     const off = () => {
       clearTimeout(guard);
+      download.abort();
       window.removeEventListener("pointerdown", land);
       window.removeEventListener("keydown", land);
     };
@@ -46,6 +56,7 @@ export function Intro({ children }: { children: React.ReactNode }) {
       over = true;
       off();
       video?.pause();
+      release();
       // アニメを外す前に表示側へ切り替えて、空白の1コマを作らない
       root!.dataset.phase = "done";
       animations.forEach((a) => a.cancel());
@@ -116,38 +127,54 @@ export function Intro({ children }: { children: React.ReactNode }) {
     root.dataset.phase = "playing";
     setPhase("playing");
 
+    const sources = videoSources((type) => video.canPlayType(type));
+    let attempt = 0;
+    const load = async () => {
+      try {
+        const response = await fetch(sources[attempt], { signal: download.signal });
+        if (!response.ok) throw new Error(`${response.status} ${sources[attempt]}`);
+        const data = await response.arrayBuffer();
+        if (over) return;
+        release();
+        objectUrl = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
+        video.src = objectUrl;
+        video.muted = true;
+        // src を入れると playbackRate は defaultPlaybackRate に戻る
+        video.defaultPlaybackRate = video.playbackRate = 1.7;
+        video.play()?.catch((error: DOMException) => {
+          // 読めない動画は onerror で扱う
+          if (error.name !== "AbortError" && error.name !== "NotSupportedError") land();
+        });
+      } catch {
+        land();
+      }
+    };
+
     video.ontimeupdate = () => {
       if (video.currentTime > 4.35) fly();
     };
     video.onended = fly;
-    video.onerror = land;
-    // <source> を使うと読み込み失敗は最後の source に届く。hydration より前に失敗していることもある
-    const lastSource = video.querySelector("source:last-of-type");
-    lastSource?.addEventListener("error", land);
+    video.onerror = () => {
+      attempt += 1;
+      if (attempt < sources.length) load();
+      else land();
+    };
     window.addEventListener("pointerdown", land);
     window.addEventListener("keydown", land);
 
-    if (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
-      land();
-    } else {
-      video.muted = true;
-      video.playbackRate = 1.7;
-      video.currentTime = 0;
-      guard = setTimeout(() => {
-        if (video.currentTime < 0.1) land();
-        else guard = setTimeout(fly, 3500);
-      }, 2500);
-      video.play()?.catch((error: DOMException) => {
-        if (error.name !== "AbortError") land();
-      });
-    }
+    guard = setTimeout(() => {
+      if (video.currentTime < 0.1) land();
+      else guard = setTimeout(fly, 3500);
+    }, 2500);
+    load();
 
     return () => {
       over = true;
       off();
-      lastSource?.removeEventListener("error", land);
       video.ontimeupdate = video.onended = video.onerror = null;
       video.pause();
+      video.removeAttribute("src");
+      release();
       animations.forEach((a) => a.cancel());
     };
   }, []);
@@ -159,10 +186,7 @@ export function Intro({ children }: { children: React.ReactNode }) {
       </noscript>
       {phase !== "done" && (
         <div className="intro-stage" aria-hidden="true">
-          <video autoPlay muted playsInline preload="auto">
-            <source src="/intro/bloom-v1.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"' />
-            <source src="/intro/bloom-720-v1.mp4" type="video/mp4" />
-          </video>
+          <video muted playsInline />
           <div className="intro-stem">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/intro/flower-stem-v1.webp" alt="" />
