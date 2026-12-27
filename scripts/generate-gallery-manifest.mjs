@@ -21,7 +21,7 @@ const paintings = await Promise.all(
     const src = `/gallery-web/${path.parse(file).name}.webp`;
     const { width, height } = await sharp(path.join(sourceDir, file))
       .rotate()
-      .webp({ quality: 86 })
+      .webp({ quality: 75, effort: 6 })
       .toFile(path.join(process.cwd(), "public", src));
     return { file, src, width, height };
   }),
