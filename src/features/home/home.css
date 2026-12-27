@@ -89,8 +89,8 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .jobs h3 {line-height:28px}
 :where(.onepage) .jobs li>p:not(.per) {font-size:14.5px;line-height:25px;color:var(--sub)}
 :where(.onepage) .item {display:block;text-decoration:none}
-:where(.onepage) .item h3 {text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1.5px;text-underline-offset:.34em}
-:where(.onepage) .item:hover h3 {text-decoration-color:var(--ink)}
+:where(.onepage) a.item h3 {text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1.5px;text-underline-offset:.34em}
+:where(.onepage) a.item:hover h3 {text-decoration-color:var(--ink)}
 :where(.onepage) .item b,
 :where(.onepage) .item p {word-break:keep-all;overflow-wrap:anywhere}
 :where(.onepage) .item:hover b {text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.3em}
@@ -99,7 +99,7 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .made p {margin-top:5px;font-size:14px;line-height:1.6;color:var(--ink2)}
 :where(.onepage) .made .item {display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
 :where(.onepage) .made .item>img {flex:none;margin-top:4px;width:104px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08);transition:transform .35s var(--spring)}
-:where(.onepage) .made .item:hover>img {transform:scale(1.04)}
+:where(.onepage) .made a.item:hover>img {transform:scale(1.04)}
 @media(max-width:350px) {
   :where(.onepage) .made .item>img {width:88px}
 }
@@ -220,3 +220,6 @@ html.ridden:has(.onepage) * {cursor:none!important}
 
 /* 文のない絵は裏返らない。横にある間だけ、押すとその絵へ動く */
 :where(.onepage) .slot:not(.mid) div.front {cursor:pointer}
+
+/* 矢印は Inter Tight にない字。next/font の代替（Arial）が先に拾うので、試作と同じ書体を指定する */
+:where(.onepage) .bar button {font-family:var(--font-zen-kaku),sans-serif}

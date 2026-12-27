@@ -50,6 +50,10 @@ describe("HomeView", () => {
   test("the flower for the cursor is there", () => {
     expect(html).toContain('class="bug" aria-hidden="true"');
   });
+  test("a work without a link is not an anchor", () => {
+    expect(html).toContain('<div class="item"><div><h3>Mita!</h3>');
+    expect(html).toContain('href="https://manabicode-site.vercel.app/"');
+  });
   test("languages of the sections", () => {
     expect(html).toContain('id="about" lang="en"');
     for (const id of ["works", "blog", "arts", "contacts"]) expect(html).toContain(`id="${id}" lang="ja"`);

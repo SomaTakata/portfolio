@@ -137,17 +137,28 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
               <span>Works</span>
             </h2>
             <div className="made">
-              {WORKS.map((work) => (
-                <a className="item" href={work.link} key={work.title}>
-                  <div>
-                    <h3>{work.title}</h3>
-                    <p>
-                      <Phrases text={work.text} />
-                    </p>
+              {WORKS.map((work) => {
+                const body = (
+                  <>
+                    <div>
+                      <h3>{work.title}</h3>
+                      <p>
+                        <Phrases text={work.text} />
+                      </p>
+                    </div>
+                    <Photo name={work.image} />
+                  </>
+                );
+                return work.link ? (
+                  <a className="item" href={work.link} key={work.title}>
+                    {body}
+                  </a>
+                ) : (
+                  <div className="item" key={work.title}>
+                    {body}
                   </div>
-                  <Photo name={work.image} />
-                </a>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>

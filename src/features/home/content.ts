@@ -9,9 +9,11 @@ export const JOBS = en.experience.items
 const project = (title: string) => ja.projects.items.find((p) => p.title === title)!.link;
 
 // 文はトップページ専用の短いもの。| は折ってよい所
-export const WORKS: { title: string; link: string; text: string; image: string | null }[] = [
+export const WORKS: { title: string; link: string | null; text: string; image: string | null }[] = [
   { title: "しばよこ", link: "https://x.com/ShibaYoko_SIT", text: "エンジニアと|デザイナーの、|540名のコミュニティ。", image: "shibayoko" },
   { title: "AIXUNIQUE", link: "https://aixunique.com", text: "AIで、|ユニークな|体験をつくる屋号。", image: "aixunique" },
+  { title: "Mita!", link: null, text: "TOEICの単語を、|場面で|覚えるアプリ。", image: "mita" },
+  { title: "まなびコード", link: "https://manabicode-site.vercel.app/", text: "小1〜小3のための、|プログラミング家庭教師。", image: "manabicode" },
   { title: "ZURE-CLOCK", link: project("ZURE-CLOCK"), text: "10〜20分進んだ|時刻で、|遅刻を防ぐ時計。", image: "zure-clock" },
   { title: "MazeMaze", link: project("MazeMaze"), text: "AIと|ポッドキャストができる。", image: "mazemaze" },
   { title: "Artofolio", link: project("Artofolio"), text: "ポートフォリオを、|美術館のように|見せる。", image: "artofolio" },

@@ -23,12 +23,16 @@ test("work texts without the break marks", () => {
   expect(WORKS.map((w) => [w.title, plain(w.text)])).toEqual([
     ["しばよこ", "エンジニアとデザイナーの、540名のコミュニティ。"],
     ["AIXUNIQUE", "AIで、ユニークな体験をつくる屋号。"],
+    ["Mita!", "TOEICの単語を、場面で覚えるアプリ。"],
+    ["まなびコード", "小1〜小3のための、プログラミング家庭教師。"],
     ["ZURE-CLOCK", "10〜20分進んだ時刻で、遅刻を防ぐ時計。"],
     ["MazeMaze", "AIとポッドキャストができる。"],
     ["Artofolio", "ポートフォリオを、美術館のように見せる。"],
     ["Subscription Auto-Cancel", "サブスクを自動でキャンセルする。"],
   ]);
-  for (const w of WORKS) expect(w.link).toMatch(/^https:\/\//);
+  // Mita! はリンク先がないので、リンクにしない
+  expect(WORKS.filter((w) => !w.link).map((w) => w.title)).toEqual(["Mita!"]);
+  for (const w of WORKS) if (w.link) expect(w.link).toMatch(/^https:\/\//);
 });
 
 test("every news item has its short title, and IBM has no photo", () => {
