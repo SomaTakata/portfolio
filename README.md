@@ -28,6 +28,8 @@ bun run dev
 | 追加したいもの | 編集する場所 |
 | --- | --- |
 | 経歴 / ニュース / 作品 / スキル | `src/i18n/messages/ja.json` と `en.json` の各 `items` 配列（先頭が最新） |
+| トップの Works の説明 / Blog の短い題名と写真 | `src/features/home/content.ts` |
+| 絵の裏の題名と想い | `src/features/home/painting-notes.ts` |
 | ギャラリーの絵 | `public/gallery/` に画像を置く |
 | サイトのメタ情報 | `src/constants/site.config.ts` |
 

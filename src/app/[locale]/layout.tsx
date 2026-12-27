@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { locales, type Locale } from "@/i18n/config";
 import { buildPersonJsonLd } from "@/features/ai-profile/person";
+import { INTRO_SCRIPT } from "@/features/home/intro-script";
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(siteConfig.origin),
@@ -90,6 +91,9 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      </head>
       <body className="min-h-screen bg-background antialiased">
         <script
           type="application/ld+json"

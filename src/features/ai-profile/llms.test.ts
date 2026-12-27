@@ -26,8 +26,20 @@ describe("buildLlmsTxt", () => {
     for (const url of Object.values(siteConfig.socials)) expect(txt).toContain(url);
     expect(txt).toContain(resumeContact.email);
     expect(txt).toContain(`${siteConfig.origin}/llms-full.txt`);
-    expect(txt).toContain(`${siteConfig.origin}/en/experience`);
     expect(txt).toContain(siteConfig.resume.en.href);
+  });
+});
+
+describe("pages in llms.txt", () => {
+  const txt = buildLlmsTxt();
+  test("lists the single page and no removed pages", () => {
+    expect(txt).toContain(`(${siteConfig.origin}/en):`);
+    expect(txt).toContain(`(${siteConfig.origin}/ja):`);
+    for (const path of ["experience", "works", "news", "skills", "gallery"]) {
+      expect(txt).not.toContain(`${siteConfig.origin}/en/${path}`);
+    }
+    const pages = txt.split("## Pages")[1].split("## Links")[0];
+    expect(pages).not.toContain("#");
   });
 });
 
