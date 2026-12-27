@@ -1,5 +1,20 @@
-import SkillsPage from "@/features/skills/components/SkillsPage";
+import { useTranslations } from "next-intl";
+import type { SkillItem } from "@/types";
+import { ListPage } from "@/features/site/list-page";
 
 export default function Page() {
-  return <SkillsPage />;
+  const t = useTranslations("skills");
+  const items: SkillItem[] = t.raw("items");
+
+  return (
+    <ListPage
+      title={t("title")}
+      rows={items.map((item) => ({
+        date: item.experience,
+        title: item.name,
+        href: item.link,
+        note: item.description,
+      }))}
+    />
+  );
 }

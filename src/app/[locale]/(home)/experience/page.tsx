@@ -1,5 +1,21 @@
-import ExperiencePage from "@/features/experience/components/ExperiencePage";
+import { useTranslations } from "next-intl";
+import type { TimelineItem } from "@/types";
+import { ListPage } from "@/features/site/list-page";
 
 export default function Page() {
-  return <ExperiencePage />;
+  const t = useTranslations();
+  const items: TimelineItem[] = t.raw("experience.items");
+
+  return (
+    <ListPage
+      current="experience"
+      title={t("nav.experience")}
+      rows={items.map((item) => ({
+        date: item.period,
+        title: item.title,
+        href: item.link,
+        note: item.description,
+      }))}
+    />
+  );
 }

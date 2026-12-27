@@ -1,49 +1,7 @@
 {
-  "common": {
-    "socials": {
-      "github": "GitHub",
-      "x_jp": "JP",
-      "x_global": "Global",
-      "zenn": "Zenn",
-      "linkedin": "Linkedin"
-    },
-    "resume": "Résumé"
-  },
-  "qr": {
-    "title": "QR code for this page",
-    "copy": "Copy URL",
-    "copied": "Copied",
-    "copyFailed": "Could not copy",
-    "close": "Close"
-  },
   "home": {
     "bio": "Soma Takata — full-stack software engineer in Japan (Shibaura Institute of Technology). Built production features at Recruit, Mercari, SORACOM, LayerX and more; 1st place & MVP at IBM Japan's AI hackathon; founder of ShibaYoko, a 540-member design × engineering community.",
-    "items": {
-      "experience": {
-        "name": "Experience",
-        "description": "A timeline of my professional background and career highlights."
-      },
-      "skills": {
-        "name": "Skills",
-        "description": "A showcase of my technical and soft skills across various domains."
-      },
-      "works": {
-        "name": "Works",
-        "description": "Selected projects that demonstrate my capabilities and creativity."
-      },
-      "news": {
-        "name": "News",
-        "description": "Latest updates, announcements, and things I'm currently working on."
-      },
-      "terminal": {
-        "name": "Art Gallery",
-        "description": "These are drawings I made. If anything catches your eye, please take your time and enjoy looking around."
-      },
-      "activity": {
-        "name": "Activity",
-        "description": "GitHub activity and contributions across various open source projects."
-      }
-    }
+    "tagline": "Soma Takata. I build products and paint pictures."
   },
   "news": {
     "title": "News",
@@ -361,5 +319,18 @@
         "link": "https://golang.org/"
       }
     ]
+  },
+  "nav": {
+    "label": "Menu",
+    "home": "Soma Takata, back to home",
+    "experience": "Experience",
+    "works": "Works",
+    "news": "News",
+    "paintings": "Paintings",
+    "resume": "Resume"
+  },
+  "paintings": {
+    "label": "{count} paintings",
+    "alt": "Painting {number}"
   }
 }

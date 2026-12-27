@@ -1,5 +1,5 @@
-import TerminalPage from "@/features/terminal/components/GalleryPage";
+import { PaintingsPage } from "@/features/paintings/paintings-page";
 
 export default function Page() {
-  return <TerminalPage />;
+  return <PaintingsPage />;
 }

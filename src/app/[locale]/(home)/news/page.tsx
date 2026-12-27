@@ -1,5 +1,21 @@
-import NewsPage from "@/features/news/components/NewsPage";
+import { useTranslations } from "next-intl";
+import type { NewsItem } from "@/types";
+import { ListPage } from "@/features/site/list-page";
 
 export default function Page() {
-  return <NewsPage />;
+  const t = useTranslations();
+  const items: NewsItem[] = t.raw("news.items");
+
+  return (
+    <ListPage
+      current="news"
+      title={t("nav.news")}
+      rows={items.map((item) => ({
+        date: item.date,
+        title: item.title,
+        href: item.link,
+        note: item.type,
+      }))}
+    />
+  );
 }

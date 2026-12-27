@@ -1,28 +1,10 @@
 import type { Metadata } from "next";
-import { Manrope, JetBrains_Mono, Inter } from "next/font/google";
 import "@/app/globals.css";
 import { siteConfig } from "@/constants/site.config";
-import { cn } from "@/utils/utils";
-import RootProviders from "@/components/providers";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { locales, type Locale } from "@/i18n/config";
 import { buildPersonJsonLd } from "@/features/ai-profile/person";
-
-const fontSans = Manrope({
-  variable: "--font-sans",
-  subsets: ["latin"],
-});
-
-const fontMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-});
-
-const fontHeading = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
 
 const baseMetadata: Metadata = {
   metadataBase: new URL(siteConfig.origin),
@@ -108,14 +90,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body
-        className={cn(
-          "min-h-screen bg-background font-sans antialiased",
-          fontSans.variable,
-          fontHeading.variable,
-          fontMono.variable,
-        )}
-      >
+      <body className="min-h-screen bg-background antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -126,7 +101,7 @@ export default async function LocaleLayout({
           }}
         />
         <NextIntlClientProvider messages={messages} locale={locale}>
-          <RootProviders>{children}</RootProviders>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

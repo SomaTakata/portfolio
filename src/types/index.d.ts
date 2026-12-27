@@ -20,3 +20,42 @@ export type SiteConfig = {
     linkedin: string;
   };
 };
+
+// src/i18n/messages の items の形
+export type TimelineItem = {
+  iconType: "calendar" | "briefcase" | "graduation" | "award" | "book" | "code" | "sparkles";
+  period: string;
+  title: string;
+  description?: string;
+  link: string;
+};
+
+export type ProjectItem = {
+  iconType: "globe" | "smartphone" | "cart" | "chart" | "music" | "book" | "code" | "user";
+  period: string;
+  title: string;
+  description?: string;
+  technologies: readonly string[];
+  link?: string;
+  github?: string;
+  status: "Live" | "Development";
+};
+
+export type NewsItem = {
+  iconType: "BookOpen" | "Users";
+  date: string;
+  title: string;
+  description?: string;
+  category: string;
+  link?: string;
+  type: string;
+};
+
+export type SkillItem = {
+  name: string;
+  experience: string;
+  proficiency: number;
+  description: string;
+  category: string;
+  link?: string;
+};
