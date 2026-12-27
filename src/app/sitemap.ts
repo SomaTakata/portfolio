@@ -7,7 +7,6 @@ const SECTIONS = [
   "works",
   "news",
   "skills",
-  "activity",
   "gallery",
   "resume",
 ];
