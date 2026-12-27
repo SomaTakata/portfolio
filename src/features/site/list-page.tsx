@@ -34,7 +34,7 @@ export function ListPage({
             <li key={`${row.date} ${row.title}`}>
               <span className="row-date">{row.date}</span>
               <div className="row-body">
-                <h2>
+                <h2 className="phrased">
                   {row.href ? (
                     <a href={row.href} target="_blank" rel="noopener noreferrer">
                       <Phrases text={row.title} />
@@ -44,7 +44,7 @@ export function ListPage({
                   )}
                 </h2>
                 {row.note ? (
-                  <p>
+                  <p className="phrased">
                     <Phrases text={row.note} />
                   </p>
                 ) : null}

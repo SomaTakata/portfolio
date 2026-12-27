@@ -3,6 +3,7 @@ import { siteConfig } from "@/constants/site.config";
 import { Intro } from "@/features/intro/intro";
 import { Link } from "@/i18n/navigation";
 import { siteClassName } from "./fonts";
+import { Phrases } from "./phrases";
 import { SiteNav } from "./site-nav";
 import { SomaLogo } from "./soma-logo";
 import { firstSentence } from "./text";
@@ -30,12 +31,12 @@ export function HomePage() {
         </h1>
       </Intro>
       <div className="home-bottom">
-        <p className="home-tagline">
-          {name}
+        <p className="home-tagline phrased">
+          <Phrases text={name} />
           {/* 全角の「。」の後は空けない */}
           {name.endsWith(".") ? " " : ""}
           <br />
-          {tagline.slice(name.length).trim()}
+          <Phrases text={tagline.slice(name.length).trim()} />
         </p>
         <SiteNav className="home-nav" />
         <div className="home-links">

@@ -1,18 +1,19 @@
-import { splitKeep } from "./text";
+import { Fragment } from "react";
+import { useLocale } from "next-intl";
+import { phraseTokens } from "./phrase-tokens";
 
-// auto-phrase でも途中で切れる語。実際に崩れる所だけ足す。
-const KEEP = ["しばよこ", "3 ヶ月", "「Mach Scout」", "(AI Innovator Hackathon)", "チーム内MVPを", "経験報告書を"];
-
-const WORDS = ["しばよこ", "3 ヶ月", "「Mach Scout」"];
-
+/** 日本語は文節の間に <wbr> を入れる。サーバーでだけ描く。 */
 export function Phrases({ text }: { text: string }) {
-  return splitKeep(text, KEEP).map((segment, i) =>
-    segment.keep ? (
-      <span key={i} className={WORDS.includes(segment.text) ? "keep-word" : "keep"}>
-        {segment.text}
+  if (useLocale() !== "ja") return text;
+
+  return phraseTokens(text).map((token, i) => {
+    if (token === "break") return <wbr key={i} />;
+    if (!token.keep) return <Fragment key={i}>{token.text}</Fragment>;
+    return (
+      // 長い括弧書きは、収まらない幅では中で折れるようにする
+      <span key={i} className={token.text.startsWith("(") ? "keep" : "keep-word"}>
+        {token.text}
       </span>
-    ) : (
-      segment.text
-    ),
-  );
+    );
+  });
 }

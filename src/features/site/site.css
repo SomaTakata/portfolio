@@ -17,6 +17,12 @@
   word-break: auto-phrase;
 }
 
+/* 日本語の見出しと説明は BudouX の <wbr> でだけ改行する（WebKit でも文節で折れる） */
+:lang(ja) .site .phrased {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .site [lang="en"] {
   word-break: normal;
 }

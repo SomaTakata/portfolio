@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { firstSentence, splitKeep } from "./text";
+import { firstSentence } from "./text";
 
 describe("firstSentence", () => {
   test("Japanese period", () => {
@@ -18,25 +18,5 @@ describe("firstSentence", () => {
   test("whichever terminator comes first wins", () => {
     expect(firstSentence("Hello. こんにちは。")).toBe("Hello.");
     expect(firstSentence("こんにちは。Hello. Bye")).toBe("こんにちは。");
-  });
-});
-
-describe("splitKeep", () => {
-  test("marks the phrases that must not break", () => {
-    expect(splitKeep("サークル『しばよこ』誕生", ["しばよこ"])).toEqual([
-      { text: "サークル『", keep: false },
-      { text: "しばよこ", keep: true },
-      { text: "』誕生", keep: false },
-    ]);
-  });
-  test("phrase at both ends and repeated", () => {
-    expect(splitKeep("abXab", ["ab"])).toEqual([
-      { text: "ab", keep: true },
-      { text: "X", keep: false },
-      { text: "ab", keep: true },
-    ]);
-  });
-  test("no phrase matches", () => {
-    expect(splitKeep("hello", ["x"])).toEqual([{ text: "hello", keep: false }]);
   });
 });
