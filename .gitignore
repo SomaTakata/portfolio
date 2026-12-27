@@ -47,3 +47,6 @@ next-env.d.ts
 .open-next
 .wrangler
 .dev.vars
+
+# 絵の表示用 webp（predev / prebuild が作る）
+/public/gallery-web/
