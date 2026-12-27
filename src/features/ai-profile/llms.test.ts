@@ -58,6 +58,7 @@ describe("company count", () => {
     const expected = new Set([
       "IBM Japan", "SORACOM", "D4V", "Nulogic", "Mercari", "NOT A HOTEL",
       "Medley", "LayerX", "How Television", "Michibiku Group", "Recruit",
+      "MCD3",
     ]);
     expect(countCompanies()).toBe(expected.size);
     const got = new Set(resume.en.experience.map((e) => normalizeOrganization(e.organization)));
