@@ -31,9 +31,12 @@ bun run dev
 | ギャラリーの絵 | `public/gallery/` に画像を置く |
 | サイトのメタ情報 | `src/constants/site.config.ts` |
 
-`public/gallery/` はビルド時に `scripts/generate-gallery-manifest.mjs` が走査して
-`src/features/terminal/gallery-manifest.ts` を生成します。Cloudflare Workers には
+`public/gallery/` の原本は、`bun run dev` / `bun run build` の前に
+`scripts/generate-gallery-manifest.mjs` が表示用の webp（`public/gallery-web/`、git には含めない）に変換し、
+`src/features/paintings/manifest.ts` を生成します。Cloudflare Workers には
 実行時のファイルシステムがないため、ディレクトリ走査はビルド時に済ませています。
+絵を見せる順は `src/features/paintings/painting-order.ts` で決めます（一覧に無い絵は先頭に出ます）。
+新しい絵を足したら、生成された `manifest.ts` も一緒にコミットします。
 
 ## Deploy
 
