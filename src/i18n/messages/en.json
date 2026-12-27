@@ -43,7 +43,8 @@
         "name": "Activity",
         "description": "GitHub activity and contributions across various open source projects."
       }
-    }
+    },
+    "tagline": "Soma Takata. I build products and paint pictures."
   },
   "news": {
     "title": "News",
@@ -361,5 +362,18 @@
         "link": "https://golang.org/"
       }
     ]
+  },
+  "nav": {
+    "label": "Menu",
+    "home": "Soma Takata, back to home",
+    "experience": "Experience",
+    "works": "Works",
+    "news": "News",
+    "paintings": "Paintings",
+    "resume": "Resume"
+  },
+  "paintings": {
+    "label": "{count} paintings",
+    "alt": "Painting {number}"
   }
 }

@@ -43,7 +43,8 @@
         "name": "アクティビティ",
         "description": "GitHub 上での開発履歴やオープンソースへの取り組みを確認できます。"
       }
-    }
+    },
+    "tagline": "高田颯真。プロダクトをつくって、絵を描いています。"
   },
   "news": {
     "title": "ニュース",
@@ -361,5 +362,18 @@
         "link": "https://golang.org/"
       }
     ]
+  },
+  "nav": {
+    "label": "メニュー",
+    "home": "Soma Takata トップへ",
+    "experience": "経歴",
+    "works": "作品",
+    "news": "ニュース",
+    "paintings": "絵",
+    "resume": "履歴書"
+  },
+  "paintings": {
+    "label": "絵 {count}枚",
+    "alt": "自作の絵 {number}"
   }
 }
