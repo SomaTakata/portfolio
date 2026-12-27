@@ -1,0 +1,222 @@
+/* 1ページのトップ。試作の CSS を .onepage の下に閉じ込めたもの（:where なので詳細度は試作と同じ）。
+   /resume と 404 に漏らさないため、規則はすべて .onepage を通す。 */
+
+/* Tailwind の preflight を打ち消して、ブラウザの既定（試作の前提）に戻す */
+:where(.onepage) :where(img,svg,video,canvas) {display:inline;vertical-align:baseline;max-width:none}
+:where(.onepage) a {color:inherit;text-decoration:underline}
+:where(.onepage) ::selection {color:revert;background:revert}
+/* body の antialiased を打ち消す */
+:where(.onepage) {-webkit-font-smoothing:auto;-moz-osx-font-smoothing:auto}
+html:has(.onepage) body {overflow-x:clip}
+
+:where(.onepage) {--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 .5 0 0 -.42'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");color-scheme:light;--ink:#111;--ink2:#3a3a3a;--sub:#6e6e6e;--line:#e8e8e8;--line2:#d2d2d2;--bg:#fff;--chip:#fff;--spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.045 24.2%,1.043 27.4%,1.005 36.9%,.997 43%,1)}
+:where(.onepage) * {box-sizing:border-box;margin:0;padding:0;min-width:0}
+html:has(.onepage) {scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+:where(.onepage) {background:#fff;color:var(--ink);font:500 16px/1.95 var(--font-inter-tight),var(--font-zen-kaku),"Hiragino Sans",sans-serif;word-break:auto-phrase}
+:where(.onepage) ul {list-style:none}
+:where(.onepage) button {font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:where(.onepage) a {color:inherit}
+:where(.onepage) :focus-visible {outline:3px solid #2846cf;outline-offset:4px;border-radius:6px}
+:where(.onepage) [hidden] {display:none!important}
+:where(.onepage) .sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:where(.onepage) .logo {display:block;white-space:nowrap;font-weight:800;line-height:1;margin-left:-.02em}
+:where(.onepage) .logo b {font-weight:800;display:inline-block}
+:where(.onepage) .logo .s {margin-right:-.0139em}
+:where(.onepage) .logo .m {margin-right:-.0326em}
+:where(.onepage) .o {position:relative;z-index:1;display:inline-block;width:.67em;height:.53em}
+:where(.onepage) .fl {position:absolute;left:0;top:-.0985em;width:.7em;height:.7em}
+:where(.onepage) .fl img,
+:where(.onepage) .fl svg {position:absolute;inset:0;width:100%;height:100%}
+:where(.onepage) .iris {transition:transform .18s ease-out}
+:where(.onepage) .wrap {width:min(100% - 48px,600px);margin-inline:auto}
+:where(.onepage) .top {height:80svh;min-height:300px;display:flex;flex-direction:column;justify-content:center;padding-top:4svh}
+:where(.onepage) .brand,
+:where(.onepage) #spot {font-size:min(calc((100vw - 48px)/2.658),62svh,225px)}
+:where(.onepage) #spot {height:1em}
+:where(.onepage) .brand {position:fixed;z-index:6;left:0;top:0;transform-origin:0 0;text-decoration:none;will-change:transform}
+:where(.onepage) .veil {position:fixed;z-index:5;inset:0 0 auto;height:80px;pointer-events:none;opacity:0;background:linear-gradient(#fff 70%,rgba(255,255,255,0));transition:opacity .2s}
+:where(.onepage) .veil.on {opacity:1}
+:where(.onepage) .about {padding:0 0 4px;color:var(--ink2)}
+:where(.onepage) .about p+p {margin-top:1.5em}
+:where(.onepage) .about a {white-space:nowrap;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1.5px;text-underline-offset:.34em}
+:where(.onepage) .nb {white-space:nowrap}
+:where(.onepage) .cur {position:fixed;z-index:20;left:-26px;top:-26px;width:52px;height:52px;pointer-events:none;visibility:hidden}
+:where(.onepage) .cur img {display:block;width:100%;height:100%;object-fit:contain;border-radius:13px;transform:scale(.2) rotate(-30deg);opacity:0;transition:transform .16s,opacity .12s}
+:where(.onepage) .cur.on {visibility:visible}
+:where(.onepage) .cur.on img {transform:none;opacity:1;transition:transform .5s var(--spring),opacity .1s}
+@media(hover:hover) and (pointer:fine) {
+  :where(.onepage) .co[data-i] {cursor:none}
+}
+/* パソコン: 花がカーソルに乗り移る。押すとまばたき */
+:where(.onepage) .bug {position:fixed;z-index:30;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;pointer-events:none;visibility:hidden}
+:where(.onepage) .bug i {display:block;position:relative;width:100%;height:100%;transition:transform .35s var(--spring),opacity .12s}
+:where(.onepage) .bug img,
+:where(.onepage) .bug svg {position:absolute;inset:0;width:100%;height:100%}
+:where(.onepage) .bug svg {transform-origin:50.4% 53.3%}
+.away :where(.onepage) .bug {visibility:visible}
+.away :where(.onepage) .brand .fl {visibility:hidden}
+html.ridden:has(.onepage),
+html.ridden:has(.onepage) * {cursor:none!important}
+:where(.onepage) .bug.on-link i {transform:scale(1.28)}
+:where(.onepage) .bug.gone i {opacity:0}
+:where(.onepage) .about a.co {border-bottom:0;text-decoration:none;margin:0 1px}
+:where(.onepage) .co span {border-bottom:1.5px solid var(--line2);padding-bottom:2px}
+:where(.onepage) .co:hover span {border-color:var(--ink)}
+:where(.onepage) .band {padding:0 0 72px}
+:where(.onepage) section[id] {scroll-margin-top:-61px}
+:where(.onepage) h2 {font-size:36px;line-height:1.2;font-weight:800;letter-spacing:-.025em;padding:72px 0 26px}
+/* 読んでいる間、見出しは同じ大きさのまま左上に残る（中心をロゴと同じ高さ32pxに） */
+:where(.onepage) h2,
+:where(.onepage) #arts>.wrap {position:sticky;z-index:6;top:calc(-40px - 21.6px);pointer-events:none}
+:where(.onepage) #arts h2 {position:static}
+:where(.onepage) h2>span {display:inline-block}
+@media(min-width:701px) {
+  :where(.onepage) h2 {font-size:42px}
+  :where(.onepage) h2,
+  :where(.onepage) #arts>.wrap {top:calc(-40px - 25.2px)}
+  :where(.onepage) section[id] {scroll-margin-top:-65px}
+}
+:where(.onepage) h3 {font-size:16px;line-height:1.55;font-weight:700}
+:where(.onepage) h3 a {text-decoration:none;display:inline-block;padding:2px 0}
+:where(.onepage) h3 a:hover {text-decoration:underline;text-underline-offset:.3em}
+:where(.onepage) .jobs li {position:relative;padding:0 0 30px 24px}
+/* 丸は日付と同じ行に置き、数字の高さ（.727em）の真ん中に合わせる */
+:where(.onepage) .per::before {content:"";display:inline-block;box-sizing:border-box;width:12px;height:12px;margin:0 12px 0 -24px;vertical-align:0;transform:translateY(calc(6px - .3635em));border-radius:50%;background:#fff;border:2px solid var(--line2)}
+:where(.onepage) .jobs li::after {content:"";position:absolute;left:5px;top:20px;bottom:0;border-left:2px dotted var(--line2)}
+:where(.onepage) .jobs li:last-child {padding-bottom:0}
+:where(.onepage) .jobs li:last-child::after {display:none}
+:where(.onepage) .per {display:block;font-size:13px;line-height:20px;font-weight:500;color:var(--sub);margin-bottom:2px;font-variant-numeric:tabular-nums}
+:where(.onepage) .jobs h3 {line-height:28px}
+:where(.onepage) .jobs li>p:not(.per) {font-size:14.5px;line-height:25px;color:var(--sub)}
+:where(.onepage) .item {display:block;text-decoration:none}
+:where(.onepage) .item h3 {text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:1.5px;text-underline-offset:.34em}
+:where(.onepage) .item:hover h3 {text-decoration-color:var(--ink)}
+:where(.onepage) .item b,
+:where(.onepage) .item p {word-break:keep-all;overflow-wrap:anywhere}
+:where(.onepage) .item:hover b {text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.3em}
+:where(.onepage) .made {display:grid;gap:34px}
+:where(.onepage) .made h3 {font-size:17px;line-height:1.4}
+:where(.onepage) .made p {margin-top:5px;font-size:14px;line-height:1.6;color:var(--ink2)}
+:where(.onepage) .made .item {display:flex;gap:20px;align-items:flex-start;justify-content:space-between}
+:where(.onepage) .made .item>img {flex:none;margin-top:4px;width:104px;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px rgba(0,0,0,.08);transition:transform .35s var(--spring)}
+:where(.onepage) .made .item:hover>img {transform:scale(1.04)}
+@media(max-width:350px) {
+  :where(.onepage) .made .item>img {width:88px}
+}
+@media(min-width:701px) {
+  :where(.onepage) .made .item {gap:40px}
+  :where(.onepage) .made .item>img {width:168px}
+}
+:where(.onepage) #blog b {display:block;font-size:15px;line-height:1.55;font-weight:700;}
+:where(.onepage) #blog div>span {display:block;margin-top:5px;font-size:13px;line-height:1.6;color:var(--sub)}
+:where(.onepage) .all {display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 20px;border-radius:99px;border:1px solid var(--line);font-size:15px;font-weight:700;text-decoration:none}
+:where(.onepage) .links {display:flex;flex-wrap:wrap;gap:8px;}
+:where(.onepage) .links img {width:21px;height:21px;flex:none;object-fit:contain}
+:where(.onepage) .links a {display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 18px 0 15px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:15px;font-weight:700;text-decoration:none}
+:where(.onepage) .mail {display:inline-block;padding:6px 0;font-size:18px;font-weight:700;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:.34em}
+:where(.onepage) #contacts {padding-bottom:190px}
+:where(.onepage) #about h2 {padding-top:0;top:10.4px}
+:where(.onepage) #about[id] {scroll-margin-top:10px}
+@media(min-width:701px) {
+  :where(.onepage) #about h2 {top:6.8px}
+  :where(.onepage) #about[id] {scroll-margin-top:7px}
+}
+:where(.onepage) .sub {scroll-margin-top:44px;font-size:18px;padding:44px 0 18px}
+:where(.onepage) .skills {display:grid;grid-template-columns:repeat(4,1fr);gap:24px 4px}
+@media(min-width:701px) {
+  :where(.onepage) .skills {grid-template-columns:repeat(8,1fr)}
+}
+:where(.onepage) .skills li {display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;line-height:1.4;font-weight:500;color:var(--ink2);white-space:nowrap;letter-spacing:-.01em}
+:where(.onepage) .skills img {width:34px;height:34px;object-fit:contain}
+:where(.onepage) #arts {--w:min(78vw,420px,max(210px,(100svh - 270px)*.75))}
+:where(.onepage) .gal {--slot:calc(var(--w) + 2px);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 calc(50% - var(--slot)/2)}
+:where(.onepage) .gal::-webkit-scrollbar {display:none}
+:where(.onepage) .slot {flex:0 0 var(--slot);display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
+:where(.onepage) .turn {width:var(--w);transform:scale(var(--z,.88));perspective:1100px}
+:where(.onepage) .sheet {position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.45,1)}
+:where(.onepage) .flip .sheet {transform:rotateY(180deg)}
+:where(.onepage) .front {display:block;width:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+:where(.onepage) .back {position:absolute;inset:0;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow-y:auto;overscroll-behavior:contain;padding:24px 22px;background:#fff;border:1px solid var(--line2);cursor:pointer;outline:0;text-align:left}
+:where(.onepage) .back .no {font-size:14px;font-weight:700;color:var(--sub)}
+:where(.onepage) .back h3 {font-size:22px;line-height:1.4;margin:6px 0 14px}
+:where(.onepage) .back p:not(.no) {font-size:15px;line-height:1.9;color:var(--ink2);white-space:pre-line}
+:where(.onepage) .back .blank {color:#767676!important;font-weight:500}
+:where(.onepage) .front,
+:where(.onepage) .back {transition:opacity 0s .2s}
+:where(.onepage) .back,
+:where(.onepage) .flip .front {opacity:0}
+:where(.onepage) .flip .back {opacity:1}
+:where(.onepage) .back[inert] {pointer-events:none}
+:where(.onepage) .hint {font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:0}
+@media(prefers-reduced-motion:reduce) {
+  :where(.onepage) .sheet {transition:none}
+}
+:where(.onepage) .slot img {display:block;width:100%;height:auto}
+:where(.onepage) .bar {width:var(--w);margin:14px auto 0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+:where(.onepage) .bar span {margin-right:auto}
+:where(.onepage) .bar button {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:17px;line-height:1}
+:where(.onepage) .bar button:hover {border-color:var(--line2)}
+:where(.onepage) .bar button:disabled {opacity:.3;cursor:default}
+/* ふくらむメニュー */
+:where(.onepage) .menu {position:fixed;z-index:10;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));width:132px;height:54px;transform:translateX(-50%);border-radius:27px;overflow:hidden;
+--g:#111;color:#fff;
+ background:var(--grain),linear-gradient(180deg,rgba(36,36,36,.7),rgba(20,20,20,.76));-webkit-backdrop-filter:blur(12px) saturate(1.9);backdrop-filter:blur(12px) saturate(1.9);
+ box-shadow:inset 0 1.2px .6px rgba(255,255,255,.75),inset 1.4px 0 1.2px -.4px rgba(255,255,255,.35),inset -1.4px 0 1.2px -.4px rgba(255,255,255,.35),inset 0 -1px .8px rgba(255,255,255,.42),inset 0 9px 12px -9px rgba(255,255,255,.5),inset 0 -10px 14px -10px rgba(255,255,255,.28),0 12px 24px -8px rgba(0,0,0,.32);
+ transition:width .62s var(--spring),height .62s var(--spring),border-radius .3s,background .3s}
+:where(.onepage) .menu.open {width:min(248px,100vw - 32px);height:min(371px,100svh - 32px);border-radius:30px;background:var(--grain),linear-gradient(180deg,rgba(36,36,36,.76),rgba(20,20,20,.82));-webkit-backdrop-filter:blur(20px) saturate(1.9);backdrop-filter:blur(20px) saturate(1.9)}
+:where(.onepage) .menu nav {max-height:calc(100svh - 104px);overflow-y:auto;scrollbar-width:none;position:absolute;left:0;right:0;bottom:66px;padding:0 7px;opacity:0;visibility:hidden;transform:translateY(16px) scale(.96);transition:opacity .16s,transform .4s,visibility 0s .16s}
+:where(.onepage) .open nav {opacity:1;visibility:visible;transform:none;transition:opacity .25s .1s,transform .55s var(--spring) .04s}
+:where(.onepage) .menu nav a {text-decoration:none}
+:where(.onepage) .big a {display:flex;align-items:center;height:50px;padding:0 14px 0 16px;border-radius:16px;font-size:17px;font-weight:700}
+:where(.onepage) .subs {display:flex;gap:2px;padding:0 6px 4px 8px}
+:where(.onepage) .big .subs a {height:44px;padding:0 10px;border-radius:14px;font-size:14.5px;color:rgba(255,255,255,.82)}
+:where(.onepage) .big .subs a[aria-current] {color:#fff}
+:where(.onepage) .big svg {margin-left:auto;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transform:scale(.4) rotate(-24deg);transition:transform .15s}
+:where(.onepage) .open .big svg {transform:none;transition:transform .6s var(--spring) calc(.06s + var(--i)*.04s)}
+@media(hover:hover) {
+  :where(.onepage) .open .big a:hover svg {transform:rotate(-9deg) scale(1.1);transition-delay:0s}
+}
+:where(.onepage) .big a:active,
+:where(.onepage) .big a[aria-current] {background:rgba(255,255,255,.13)}
+:where(.onepage) .tog {position:absolute;inset:auto 0 0;height:54px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:700;border-radius:27px!important;outline-offset:-4px!important}
+:where(.onepage) .tog::before {content:'';position:absolute;inset:0;border-radius:22px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);opacity:0;transition:opacity .2s;pointer-events:none}
+:where(.onepage) .open .tog {inset:auto 7px 7px;width:auto;height:48px;border-radius:22px!important}
+:where(.onepage) .open .tog::before {opacity:1}
+:where(.onepage) .lid {width:34px;height:27px;fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transform:translateY(-4px);transition:transform .5s var(--spring)}
+:where(.onepage) .up {transform-origin:16px 15px;transition:transform .5s var(--spring) .05s}
+:where(.onepage) .ball {fill:#fff;stroke:none;transform-origin:16px 18.700px;transform:scale(0);transition:transform .15s}
+:where(.onepage) .open .lid {transform:none}
+:where(.onepage) .open .up {transform:scaleY(-1)}
+:where(.onepage) .open .ball {transform:none;transition:transform .5s var(--spring) .18s}
+@media(prefers-reduced-transparency:reduce) {
+  :where(.onepage) .menu,
+  :where(.onepage) .menu.open {background:var(--g);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  :where(.onepage) *,
+  html:has(.onepage) {transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+}
+:where(.onepage) .menu :focus-visible {outline-color:#fff}
+
+/* 花が咲いて「o」になる登場。JS が止まっても8秒で中身を出す */
+:where(.onepage) .stage {display:none}
+.intro :where(.onepage) .stage {display:block;position:fixed;z-index:4;left:50%;top:1.2svh;width:min(100% - 42px,73.3svh*9/16);aspect-ratio:9/16;transform:translateX(-50%);pointer-events:none;mix-blend-mode:multiply}
+:where(.onepage) .stage video,
+:where(.onepage) .stage canvas {position:absolute;inset:0;width:100%;height:100%;filter:brightness(1.04) saturate(1.12)}
+:where(.onepage) .stage.cut {mix-blend-mode:normal}
+:where(.onepage) .stage.cut video {opacity:0}
+:where(.onepage) .stem {position:absolute;inset:0;opacity:0;transform-origin:55% 95.5%;clip-path:polygon(0 48.6%,18% 49.3%,25.6% 51.7%,33.2% 53.3%,40% 54.6%,43.3% 54.6%,43.3% 58.8%,100% 58.9%,100% 100%,0 100%)}
+:where(.onepage) .stem img {position:absolute;left:6.667%;top:7.292%;width:86.667%;height:88.594%}
+.intro :where(.onepage) .brand b,
+.intro :where(.onepage) .fl {opacity:0;animation:onepage-show 0s 8s forwards}
+.intro :where(.onepage) #home,
+.intro :where(.onepage) .menu {opacity:0;animation:onepage-show 0s 8s forwards}
+.intro :where(.onepage) .menu {pointer-events:none}
+:where(.onepage) #home {transition:opacity .6s}
+@keyframes onepage-show {to{opacity:1}}
+@media(min-width:701px) {
+  .intro :where(.onepage) .stage {top:1svh;width:auto;height:98svh}
+}
+
+/* 文のない絵は裏返らない。横にある間だけ、押すとその絵へ動く */
+:where(.onepage) .slot:not(.mid) div.front {cursor:pointer}

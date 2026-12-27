@@ -13,5 +13,8 @@ const zenKaku = Zen_Kaku_Gothic_New({
   preload: false,
 });
 
-/** 新しい画面の外側の要素に付ける */
-export const siteClassName = `site ${interTight.variable} ${zenKaku.variable}`;
+/** 書体の CSS 変数を定義するクラス */
+export const fontClassName = `${interTight.variable} ${zenKaku.variable}`;
+
+/** 404 とエラー画面の外側の要素に付ける */
+export const siteClassName = `site ${fontClassName}`;
