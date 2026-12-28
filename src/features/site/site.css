@@ -8,7 +8,7 @@
   /* body の antialiased を打ち消してデザインの太さにそろえる */
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
-  font-family: var(--font-inter-tight), var(--font-zen-kaku), "Hiragino Sans", sans-serif;
+  font-family: var(--font-inter-tight), var(--font-zen-kaku-used), var(--font-zen-kaku), "Hiragino Sans", sans-serif;
 }
 
 .site:lang(ja),
