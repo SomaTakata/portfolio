@@ -214,3 +214,12 @@ export function lidPaths(c: number) {
     hair,
   };
 }
+
+/**
+ * 登場の間に 'scroll' が来たときにすること。操作なら先に wheel / pointerdown / keydown が来て終わるので、
+ * 再読み込みの登場で来るのは、ブラウザが前の位置へ戻したもの
+ */
+export function introScroll(reloaded: boolean, scrollY: number): "land" | "top" | "stay" {
+  if (!reloaded) return "land";
+  return scrollY > 0 ? "top" : "stay";
+}

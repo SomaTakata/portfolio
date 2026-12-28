@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { artsInView, BLINK_MS, blinkClose, lidPaths, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
+import { artsInView, BLINK_MS, blinkClose, introScroll, lidPaths, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
 import { paintings } from "@/features/paintings/manifest";
 
 describe("period", () => {
@@ -226,5 +226,15 @@ describe("まばたき", () => {
     expect(blinkClose(BLINK_MS + 500)).toBe(0);
     expect(blinkClose(47.5)).toBe(0.75);
     expect(blinkClose(265)).toBeCloseTo(0.5);
+  });
+});
+
+describe("登場の間のスクロール", () => {
+  test("操作されたら、中身を出す", () => {
+    expect(introScroll(false, 300)).toBe("land");
+  });
+  test("再読み込みでは、ブラウザが位置を戻しただけなので、いちばん上へ返す", () => {
+    expect(introScroll(true, 3000)).toBe("top");
+    expect(introScroll(true, 0)).toBe("stay");
   });
 });

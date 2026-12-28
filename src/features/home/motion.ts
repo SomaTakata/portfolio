@@ -9,6 +9,7 @@ import {
   bugPose,
   currentId,
   dragTarget,
+  introScroll,
   lidPaths,
   rideStep,
 } from "./lib";
@@ -496,7 +497,18 @@ export function startHome(page: HTMLElement): () => boolean {
   // 花が咲き、花だけが飛んで Soma の「o」になる。返り値は途中で止める関数
   function bloom(): () => void {
     const stage = $(".stage");
+    // head が再読み込みで止めた位置の復元を戻す。ブラウザは load の直後に復元するので、
+    // その前に戻すと、早く飛ばした人が前の位置へ飛ばされる。少し後まで待つ
+    const restore = () => {
+      const auto = () =>
+        setTimeout(() => {
+          history.scrollRestoration = "auto";
+        }, 500);
+      if (document.readyState === "complete") auto();
+      else window.addEventListener("load", auto, { once: true });
+    };
     if (!root.classList.contains("intro")) {
+      restore();
       stage.hidden = true;
       return () => {};
     }
@@ -530,6 +542,7 @@ export function startHome(page: HTMLElement): () => boolean {
       if (url) URL.revokeObjectURL(url);
       animations.forEach((animation) => animation.cancel());
       film?.stop();
+      restore();
     };
     const land = () => {
       if (over) return;
@@ -538,6 +551,19 @@ export function startHome(page: HTMLElement): () => boolean {
       stage.hidden = true;
       film?.release();
     };
+
+    // 再読み込みは、いちばん上から。Chrome は manual にしても前の位置へ戻すことがある。
+    // history.scrollRestoration は開発時の二重実行で auto に戻るので、ここでは読まない
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    const reloaded = navigation?.type === "reload";
+    const toTop = () => {
+      scrollTo({ top: 0, behavior: "instant" });
+      fly();
+    };
+    if (reloaded) {
+      history.scrollRestoration = "manual";
+      if (scrollY > 0) toTop();
+    }
 
     if (scrollY > 10) {
       land();
@@ -616,9 +642,18 @@ export function startHome(page: HTMLElement): () => boolean {
     };
     video.onended = move;
     video.onerror = () => (sources.length ? load() : land());
-    for (const type of ["pointerdown", "keydown", "wheel", "scroll"] as const) {
+    for (const type of ["pointerdown", "keydown", "wheel"] as const) {
       window.addEventListener(type, land, { passive: true, signal: skip.signal });
     }
+    window.addEventListener(
+      "scroll",
+      () => {
+        const action = introScroll(reloaded, scrollY);
+        if (action === "land") land();
+        else if (action === "top") toTop();
+      },
+      { passive: true, signal: skip.signal },
+    );
     guard = setTimeout(() => {
       if (video.currentTime < 0.1) land();
       else guard = setTimeout(move, 3500);
