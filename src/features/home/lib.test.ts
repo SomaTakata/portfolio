@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { brandShrink, bugPose, currentId, domain, parsePhrases, period, rideStep } from "./lib";
+import { brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
+import { paintings } from "@/features/paintings/manifest";
 
 describe("period", () => {
   test.each([
@@ -105,4 +106,85 @@ describe("パソコン (マウスで幅701px以上)", () => {
     expect([end.x, end.scale, end.rotate]).toEqual([900, 0.46, 360]);
     expect(end.y).toBeCloseTo(400);
   });
+});
+
+describe("無限に回り込む位置", () => {
+  test("mod stays positive", () => {
+    expect(mod(7, 5)).toBe(2);
+    expect(mod(-1, 5)).toBe(4);
+    expect(mod(-10, 5)).toBe(0);
+  });
+  test("the copy nearest to the middle of the screen is shown", () => {
+    // 画面 1000、くり返し 3000。真ん中 500 から ±1500 の中に出る
+    expect(wrapNear(500, 1000, 3000)).toBe(500);
+    expect(wrapNear(2100, 1000, 3000)).toBe(-900);
+    expect(wrapNear(-1100, 1000, 3000)).toBe(1900);
+    expect(wrapNear(500 + 3000 * 7 + 20, 1000, 3000)).toBe(520);
+  });
+});
+
+describe("ドラッグを離したときの行き先", () => {
+  const drop = (position: number, velocity = 0, idle = 0, from = 3) => dragTarget({ from, position, velocity, idle });
+  test("a small drag moves one painting, a tiny one goes back", () => {
+    expect(drop(3.2)).toBe(4);
+    expect(drop(2.8)).toBe(2);
+    expect(drop(3.1)).toBe(3);
+  });
+  test("a flick adds at most 1.6", () => {
+    expect(drop(3.2, 2)).toBe(4);
+    expect(drop(3.2, 100)).toBe(5);
+    expect(drop(2.8, -100)).toBe(1);
+  });
+  test("a flick is ignored after stopping", () => {
+    expect(drop(3.1, 100, 91)).toBe(3);
+  });
+});
+
+describe("散らばりの並び", () => {
+  const ratios = paintings.map((p) => p.width / p.height);
+  test.each([
+    [320, 568],
+    [390, 664],
+    [390, 750],
+    [844, 390],
+    [700, 900],
+    [1440, 800],
+    [1920, 1080],
+    [2560, 1440],
+  ])("%ix%i: every painting has its own cell and none overlap, also across the seam", (w, h) => {
+    const { W, H, places } = scatterLayout(ratios, w, h);
+    expect(places).toHaveLength(26);
+    expect(new Set(places.map((p) => p.cell)).size).toBe(26);
+    // くり返しても画面より大きいので、同じ絵は2つ見えない
+    expect(W).toBeGreaterThan(w);
+    expect(H).toBeGreaterThan(h);
+    const gap = (d: number, size: number) => Math.abs(mod(d + size / 2, size) - size / 2);
+    const over: string[] = [];
+    places.forEach((a, i) =>
+      places.forEach((b, j) => {
+        if (j > i && gap(a.x - b.x, W) < (a.w + b.w) / 2 && gap(a.y - b.y, H) < (a.h + b.h) / 2) over.push(`${i}-${j}`);
+      }),
+    );
+    expect(over).toEqual([]);
+  });
+  test("the same every time", () => {
+    expect(scatterLayout(ratios, 390, 664)).toEqual(scatterLayout(ratios, 390, 664));
+  });
+  test("more paintings than cells make more rows", () => {
+    const { places } = scatterLayout(Array(40).fill(0.75), 1440, 800);
+    expect(new Set(places.map((p) => p.cell)).size).toBe(40);
+  });
+});
+
+test("outside: everything around the dialog up to body, except the cursors and what is already inert", () => {
+  type Fake = { name: string; inert: boolean; parentElement: Fake | null; children: Fake[]; matches: (s: string) => boolean };
+  const node = (name: string, children: Fake[] = [], inert = false): Fake => {
+    const it: Fake = { name, inert, parentElement: null, children, matches: (s) => s.split(",").includes(name) };
+    for (const child of children) child.parentElement = it;
+    return it;
+  };
+  const field = node(".field");
+  const page = node(".onepage", [node("main"), field, node(".bug"), node(".cur"), node(".menu"), node("was", [], true)]);
+  const body = node("body", [node("script"), page, node("announcer")]);
+  expect(outside(field, body).map((n) => n.name)).toEqual(["main", ".menu", "announcer"]);
 });

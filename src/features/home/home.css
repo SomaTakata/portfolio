@@ -130,28 +130,67 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .skills li {display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;line-height:1.4;font-weight:500;color:var(--ink2);white-space:nowrap;letter-spacing:-.01em}
 :where(.onepage) .skills img {width:34px;height:34px;object-fit:contain}
 :where(.onepage) #arts {--w:min(78vw,420px,max(210px,(100svh - 270px)*.75))}
-:where(.onepage) .gal {--slot:calc(var(--w) + 2px);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:0 calc(50% - var(--slot)/2)}
-:where(.onepage) .gal::-webkit-scrollbar {display:none}
-:where(.onepage) .slot {flex:0 0 var(--slot);display:flex;align-items:center;justify-content:center;scroll-snap-align:center;scroll-snap-stop:always}
-:where(.onepage) .turn {width:var(--w);transform:scale(var(--z,.88));perspective:1100px}
-:where(.onepage) .sheet {position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.25,.45,1)}
-:where(.onepage) .flip .sheet {transform:rotateY(180deg)}
-:where(.onepage) .front {display:block;width:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-:where(.onepage) .back {position:absolute;inset:0;transform:rotateY(180deg);-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow-y:auto;overscroll-behavior:contain;padding:24px 22px;background:#fff;border:1px solid var(--line2);cursor:pointer;outline:0;text-align:left}
-:where(.onepage) .back .no {font-size:14px;font-weight:700;color:var(--sub)}
-:where(.onepage) .back h3 {font-size:22px;line-height:1.4;margin:6px 0 14px}
-:where(.onepage) .back p:not(.no) {font-size:15px;line-height:1.9;color:var(--ink2);white-space:pre-line}
-:where(.onepage) .back .blank {color:#767676!important;font-weight:500}
-:where(.onepage) .front,
-:where(.onepage) .back {transition:opacity 0s .2s}
-:where(.onepage) .back,
-:where(.onepage) .flip .front {opacity:0}
-:where(.onepage) .flip .back {opacity:1}
-:where(.onepage) .back[inert] {pointer-events:none}
-:where(.onepage) .hint {font-size:12.5px;font-weight:500;color:var(--sub);letter-spacing:0}
-@media(prefers-reduced-motion:reduce) {
-  :where(.onepage) .sheet {transition:none}
+/* --l は最初の絵の左端。スマホは真ん中、広い画面は見出しと同じ線にそろえる */
+:where(.onepage) .gal {--slot:calc(var(--w) + 2px);--l:calc(50% - var(--slot)/2);display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:24px calc(100% - var(--l) - var(--slot)) 24px var(--l);margin:-24px 0;scroll-padding-left:var(--l);outline-offset:-6px!important}
+@media(min-width:701px) {
+  :where(.onepage) .gal {--l:calc(50% - 300px)}
+  :where(.onepage) #arts .bar {margin-left:calc(50% - 300px)}
 }
+:where(.onepage) .gal::-webkit-scrollbar {display:none}
+:where(.onepage) .gal.drag {scroll-snap-type:none;user-select:none;-webkit-user-select:none}
+:where(.onepage) .slot {flex:0 0 var(--slot);display:flex;align-items:center;justify-content:center;scroll-snap-align:start;scroll-snap-stop:always;transition:opacity .35s}
+:where(.onepage) .gal.read .slot:not(.flip) {opacity:.22}
+:where(.onepage) .turn {width:var(--w);transform:scale(var(--z,.88));perspective:1300px}
+:where(.onepage) .sheet {--d:14px;position:relative;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
+:where(.onepage) .front {display:block;width:100%;position:relative;transform:translateZ(calc(var(--d)/2))}
+/* 裏は木枠と布。回る角度と見える面は motion.ts が決める */
+:where(.onepage) .back {position:absolute;inset:0;transform:rotateY(180deg) translateZ(calc(var(--d)/2));visibility:hidden;cursor:pointer;outline:0;text-align:left;padding:var(--f);--f:clamp(15px,calc(var(--w)*.062),24px);
+ background:linear-gradient(#0000 calc(50% - .5px),#0000001f 0 calc(50% + .5px),#0000 0) 0 0/var(--f) var(--f) no-repeat,#e3cfab}
+:where(.onepage) .back::before {content:"";position:absolute;inset:0;background:#d8c199;clip-path:polygon(0 0,var(--f) var(--f),var(--f) calc(100% - var(--f)),0 100%,0 0,100% 0,calc(100% - var(--f)) var(--f),calc(100% - var(--f)) calc(100% - var(--f)),100% 100%,100% 0)}
+:where(.onepage) .linen {position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:20px 18px;display:flex;flex-direction:column;color:#2b241a;box-shadow:inset 0 5px 9px -5px #4a35106b,inset 5px 0 9px -5px #4a351047;
+ background:repeating-linear-gradient(0deg,#8a6f3f0b 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#8a6f3f0b 0 1px,#0000 1px 3px),#f3ecdd}
+:where(.onepage) .linen .no {font-size:14px;line-height:1.4;font-weight:700;color:#75654a}
+:where(.onepage) .linen h3 {font-size:22px;line-height:1.4;margin:6px 0 10px}
+:where(.onepage) .linen .note {font-size:15px;line-height:1.85;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:359px),(max-height:600px) {
+  :where(.onepage) .linen {padding:13px 14px}
+  :where(.onepage) .linen h3 {font-size:18px;margin:3px 0 6px}
+  :where(.onepage) .linen .note {font-size:13px;line-height:1.7}
+  :where(.onepage) .linen .sign {padding-top:8px;font-size:17px}
+}
+:where(.onepage) .linen .sign {margin-top:auto;padding-top:14px;font-size:20px;line-height:1;font-weight:800;letter-spacing:-.03em}
+:where(.onepage) .edge {position:absolute;top:0;bottom:0;left:50%;width:var(--d);margin-left:calc(var(--d)/-2);background:linear-gradient(90deg,#cfc3ab,#ebe2d0);transform:rotateY(90deg) translateZ(calc(var(--w)/2 - .5px));visibility:hidden}
+:where(.onepage) .edge+.edge {transform:rotateY(-90deg) translateZ(calc(var(--w)/2 - .5px))}
+:where(.onepage) .front::after,
+:where(.onepage) .back::after {content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+/* 「散らす」ボタン。絵3枚の束 */
+:where(.onepage) .bar #num {white-space:nowrap}
+:where(.onepage) .bar #mix {width:auto;border-radius:99px;padding:0 16px 0 14px;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700}
+@media(max-width:359px) {
+  :where(.onepage) .bar .fan {display:none}
+  :where(.onepage) .bar #mix {padding:0 14px}
+}
+:where(.onepage) .bar .fan {position:relative;width:32px;height:24px;margin:0}
+:where(.onepage) .fan img {position:absolute;left:9px;top:2px;width:14px;height:20px;object-fit:cover;border-radius:1.5px;box-shadow:0 0 0 1px #fff;transform-origin:50% 110%;transition:transform .4s var(--spring)}
+:where(.onepage) .fan img:nth-child(1) {transform:translateX(-6px) rotate(-14deg)}
+:where(.onepage) .fan img:nth-child(3) {transform:translateX(6px) rotate(14deg)}
+@media(hover:hover) {
+  :where(.onepage) #mix:hover .fan img:nth-child(1) {transform:translate(-8px,-1px) rotate(-22deg)}
+  :where(.onepage) #mix:hover .fan img:nth-child(2) {transform:translateY(-3px)}
+  :where(.onepage) #mix:hover .fan img:nth-child(3) {transform:translate(8px,-1px) rotate(22deg)}
+}
+/* 散らばった絵。どこまでも動かせる */
+:where(.onepage) .field {position:fixed;z-index:12;inset:0;overflow:hidden;overflow:clip;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:0;opacity:0;transition:opacity .28s}
+:where(.onepage) .field.on {opacity:1}
+:where(.onepage) .field .word {position:absolute;inset:0;display:grid;place-items:center;font-size:min(39vw,58svh);line-height:1;font-weight:800;letter-spacing:-.05em;opacity:0;transform:scale(.94);transition:opacity .5s,transform .9s cubic-bezier(.2,.9,.3,1)}
+:where(.onepage) .field.out .word {opacity:1;transform:none}
+:where(.onepage) .field .pic {position:absolute;left:0;top:0;padding:0;will-change:transform;transform-origin:50% 50%;outline-offset:3px}
+:where(.onepage) .field .pic img {display:block;width:100%;height:100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+:where(.onepage) .field.grab .pic img {transform:scale(.95)}
+@media(hover:hover) {
+  :where(.onepage) .field:not(.grab) .pic:hover img {transform:scale(1.04)}
+}
+:where(.onepage) #unmix {position:absolute;z-index:100;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:132px;height:54px;border-radius:27px;color:#fff;font-size:16px;font-weight:700;background:rgba(20,20,20,.86);box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 12px 24px -8px rgba(0,0,0,.32)}
 :where(.onepage) .slot img {display:block;width:100%;height:auto}
 :where(.onepage) .bar {width:var(--w);margin:14px auto 0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 :where(.onepage) .bar span {margin-right:auto}
@@ -219,8 +258,6 @@ html.ridden:has(.onepage) * {cursor:none!important}
   .intro :where(.onepage) .stage {top:1svh;width:auto;height:98svh}
 }
 
-/* 文のない絵は裏返らない。横にある間だけ、押すとその絵へ動く */
-:where(.onepage) .slot:not(.mid) div.front {cursor:pointer}
-
 /* 矢印は Inter Tight にない字。next/font の代替（Arial）が先に拾うので、試作と同じ書体を指定する */
-:where(.onepage) .bar button {font-family:var(--font-zen-kaku),sans-serif}
+:where(.onepage) .bar #prev,
+:where(.onepage) .bar #next {font-family:var(--font-zen-kaku),sans-serif}
