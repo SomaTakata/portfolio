@@ -109,9 +109,9 @@ describe("the video starts before the page script", () => {
 });
 
 describe("slow network", () => {
-  test("4 seconds after opening, if the flower has not started, the page is shown", () => {
+  test("5 seconds after opening, if the flower has not started, the page is shown", () => {
     const page = run("/en", { elapsed: 1500 });
-    expect(page.timers.map((t) => t.delay)).toEqual([2500]);
+    expect(page.timers.map((t) => t.delay)).toEqual([3500]);
     page.later();
     expect(page.classes.has("intro")).toBe(false);
     expect(page.fetched[0].signal.aborted).toBe(true);
