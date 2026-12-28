@@ -60,7 +60,7 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
         <canvas width="1080" height="1920" />
         <div className="stem">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/intro/flower-stem-v1.webp" alt="" />
+          <img src="/intro/flower-stem-v2.webp" alt="" />
         </div>
       </div>
       <main id="home">

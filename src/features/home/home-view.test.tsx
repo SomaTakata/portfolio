@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Arts } from "./arts";
@@ -45,6 +46,13 @@ describe("HomeView", () => {
     for (const src of preloads) expect(src).toStartWith("/intro/");
     const eager = (html.match(/<img [^>]*>/g) ?? []).filter((img) => !img.includes('loading="lazy"'));
     for (const img of eager) expect(img).toContain('src="/intro/');
+  });
+  test("the stem is the re-encoded file with the same size (/intro is cached forever)", async () => {
+    expect(html).toContain('src="/intro/flower-stem-v2.webp"');
+    const file = Bun.file("public/intro/flower-stem-v2.webp");
+    expect(file.size).toBeLessThan(100 * 1024);
+    const { width, height, hasAlpha } = await sharp("public/intro/flower-stem-v2.webp").metadata();
+    expect([width, height, hasAlpha]).toEqual([734, 1334, true]);
   });
   test("keeps the ids of the prototype", () => {
     for (const id of ["home", "about", "skills", "experience", "jobs", "works", "blog", "arts", "contacts", "brand", "spot", "menu", "tog", "lab", "items", "num", "mix", "prev", "next", "say", "field", "unmix"]) {
