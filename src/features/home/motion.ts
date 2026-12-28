@@ -1,7 +1,17 @@
 import { flowerFlight } from "@/features/intro/flight";
 import { videoSources } from "@/features/intro/video-sources";
 import { cutout } from "./cutout";
-import { artsInView, brandShrink, bugPose, currentId, dragTarget, rideStep } from "./lib";
+import {
+  artsInView,
+  BLINK_MS,
+  blinkClose,
+  brandShrink,
+  bugPose,
+  currentId,
+  dragTarget,
+  lidPaths,
+  rideStep,
+} from "./lib";
 import { startScatter } from "./scatter";
 
 /**
@@ -149,12 +159,47 @@ export function startHome(page: HTMLElement): () => boolean {
     { passive: true },
   );
   on(root, "pointerleave", () => bug.classList.add("gone"));
-  // 押すとまばたき
-  const blink = (eye: Element) =>
-    eye.animate(
-      [{ transform: "none" }, { transform: "scaleY(.06)", offset: 0.4 }, { transform: "scaleY(.06)", offset: 0.55 }, { transform: "none" }],
-      { duration: 260, easing: "ease-in-out" },
+  // まばたき。上まぶたが下りて閉じきり、ふわっと開く。花びらも少し弾む
+  const lids = new Map<Element, number>();
+  const bounces = new Map<Element, Animation>();
+  const lid = (eye: Element, close: number) => {
+    const shut = eye.querySelector<SVGElement>(".shut")!;
+    const paths = lidPaths(close);
+    // inherit にして、花がカーソルへ移って隠れている間は、まぶただけが残らないようにする
+    shut.style.visibility = paths ? "inherit" : "";
+    if (!paths) return;
+    for (const name of ["lash", "skin", "under", "hair"] as const) {
+      shut.querySelector(`.${name}`)!.setAttribute("d", paths[name]);
+    }
+    shut.querySelector<SVGElement>(".under")!.style.opacity = String(paths.underOpacity);
+  };
+  const blink = (eye: Element) => {
+    cancelAnimationFrame(lids.get(eye)!);
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.max(0, now - start);
+      lid(eye, blinkClose(t));
+      if (t < BLINK_MS) lids.set(eye, requestAnimationFrame(frame));
+    };
+    lids.set(eye, requestAnimationFrame(frame));
+    if (calm.matches) return;
+    bounces.get(eye)?.cancel();
+    // scale は transform と別なので、登場やカーソルの動きとぶつからない
+    bounces.set(
+      eye,
+      eye.parentElement!.animate(
+        { scale: ["1 1", "1.05 .93", "1.05 .93", ".975 1.035", "1 1"], offset: [0, 0.2, 0.32, 0.7, 1] },
+        { duration: 480, easing: "ease-out" },
+      ),
     );
+  };
+  const stopBlink = () => {
+    lids.forEach((frame, eye) => {
+      cancelAnimationFrame(frame);
+      lid(eye, 0);
+    });
+    bounces.forEach((animation) => animation.cancel());
+  };
   listen("pointerdown", (e) => {
     if (e.pointerType !== "mouse" || ride <= 0) return;
     blink(bug.querySelector("svg")!);
@@ -592,7 +637,7 @@ export function startHome(page: HTMLElement): () => boolean {
     cancelAnimationFrame(loop);
     cancelAnimationFrame(queued);
     bug.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
-    eye.getAnimations().forEach((animation) => animation.cancel());
+    stopBlink();
     // 他のページに残すと、カーソルが消えたままになる
     root.classList.remove("intro", "away", "ridden");
     return introPending;

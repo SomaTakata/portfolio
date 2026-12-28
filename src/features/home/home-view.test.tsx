@@ -59,6 +59,12 @@ describe("HomeView", () => {
       '</button><button type="button" id="mix" lang="ja"><span class="fan" aria-hidden="true"><img src="/gallery-web/2.webp" alt=""/><img src="/gallery-web/1.webp" alt=""/><img src="/gallery-web/10.webp" alt=""/></span>散らす</button></div>',
     );
   });
+  test("both flowers have the eyelid for blinking", () => {
+    const shut =
+      '<use href="#eye"></use><svg class="shut" viewBox="-370 -390 1200 1200"><g clip-path="url(#op)"><path class="skin"></path><path class="under"></path><path class="lash"></path><path class="hair"></path></g></svg></svg>';
+    expect(html.split(shut)).toHaveLength(3);
+    expect(html).toContain('<clipPath id="op">');
+  });
   test("the flower for the cursor is there", () => {
     expect(html).toContain('class="bug" aria-hidden="true"');
   });
