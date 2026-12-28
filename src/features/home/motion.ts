@@ -1,7 +1,7 @@
 import { flowerFlight } from "@/features/intro/flight";
 import { videoSources } from "@/features/intro/video-sources";
 import { cutout } from "./cutout";
-import { brandShrink, bugPose, currentId, dragTarget, rideStep } from "./lib";
+import { artsInView, brandShrink, bugPose, currentId, dragTarget, rideStep } from "./lib";
 import { startScatter } from "./scatter";
 
 /**
@@ -177,6 +177,7 @@ export function startHome(page: HTMLElement): () => boolean {
     });
     brand.style.transform = `translate(${x}px,${y}px) scale(${s})`;
     veil.classList.toggle("on", p === 1);
+    menu.classList.toggle("arts", artsInView(gal.getBoundingClientRect(), innerHeight));
   };
   let queued = 0;
   const ask = () => {
@@ -586,6 +587,7 @@ export function startHome(page: HTMLElement): () => boolean {
     controller.abort();
     stopBloom();
     stopScatter();
+    menu.classList.remove("arts");
     stopGallery();
     cancelAnimationFrame(loop);
     cancelAnimationFrame(queued);

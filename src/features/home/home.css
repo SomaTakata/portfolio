@@ -163,14 +163,9 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .edge+.edge {transform:rotateY(-90deg) translateZ(calc(var(--w)/2 - .5px))}
 :where(.onepage) .front::after,
 :where(.onepage) .back::after {content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
-/* 「散らす」ボタン。絵3枚の束 */
+/* 「散らす」ボタンの絵3枚の束 */
 :where(.onepage) .bar #num {white-space:nowrap}
-:where(.onepage) .bar #mix {width:auto;border-radius:99px;padding:0 16px 0 14px;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700}
-@media(max-width:359px) {
-  :where(.onepage) .bar .fan {display:none}
-  :where(.onepage) .bar #mix {padding:0 14px}
-}
-:where(.onepage) .bar .fan {position:relative;width:32px;height:24px;margin:0}
+:where(.onepage) .fan {position:relative;width:32px;height:24px}
 :where(.onepage) .fan img {position:absolute;left:9px;top:2px;width:14px;height:20px;object-fit:cover;border-radius:1.5px;box-shadow:0 0 0 1px #fff;transform-origin:50% 110%;transition:transform .4s var(--spring)}
 :where(.onepage) .fan img:nth-child(1) {transform:translateX(-6px) rotate(-14deg)}
 :where(.onepage) .fan img:nth-child(3) {transform:translateX(6px) rotate(14deg)}
@@ -192,9 +187,10 @@ html.ridden:has(.onepage) * {cursor:none!important}
 }
 :where(.onepage) #unmix {position:absolute;z-index:100;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:132px;height:54px;border-radius:27px;color:#fff;font-size:16px;font-weight:700;background:rgba(20,20,20,.86);box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 12px 24px -8px rgba(0,0,0,.32)}
 :where(.onepage) .slot img {display:block;width:100%;height:auto}
+/* 画面が低いと絵（--w）は細くなる。ボタンの列は、潰れない幅を必ず保つ */
 :where(.onepage) .bar {width:var(--w);margin:14px auto 0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 :where(.onepage) .bar span {margin-right:auto}
-:where(.onepage) .bar button {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:17px;line-height:1}
+:where(.onepage) .bar button {flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:17px;line-height:1}
 :where(.onepage) .bar button:hover {border-color:var(--line2)}
 :where(.onepage) .bar button:disabled {opacity:.3;cursor:default}
 /* ふくらむメニュー */
@@ -207,9 +203,9 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .menu nav {max-height:calc(100svh - 104px);overflow-y:auto;scrollbar-width:none;position:absolute;left:0;right:0;bottom:66px;padding:0 7px;opacity:0;visibility:hidden;transform:translateY(16px) scale(.96);transition:opacity .16s,transform .4s,visibility 0s .16s}
 :where(.onepage) .open nav {opacity:1;visibility:visible;transform:none;transition:opacity .25s .1s,transform .55s var(--spring) .04s}
 :where(.onepage) .menu nav a {text-decoration:none}
-:where(.onepage) .big a {display:flex;align-items:center;height:50px;padding:0 14px 0 16px;border-radius:16px;font-size:17px;font-weight:700}
+:where(.onepage) .big a {display:flex;align-items:center;height:50px;padding:0 14px 0 16px;border-radius:23px;font-size:17px;font-weight:700}
 :where(.onepage) .subs {display:flex;gap:2px;padding:0 6px 4px 8px}
-:where(.onepage) .big .subs a {height:44px;padding:0 10px;border-radius:14px;font-size:14.5px;color:rgba(255,255,255,.82)}
+:where(.onepage) .big .subs a {height:44px;padding:0 10px;border-radius:22px;font-size:14.5px;color:rgba(255,255,255,.82)}
 :where(.onepage) .big .subs a[aria-current] {color:#fff}
 :where(.onepage) .big svg {margin-left:auto;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transform:scale(.4) rotate(-24deg);transition:transform .15s}
 :where(.onepage) .open .big svg {transform:none;transition:transform .6s var(--spring) calc(.06s + var(--i)*.04s)}
@@ -218,9 +214,9 @@ html.ridden:has(.onepage) * {cursor:none!important}
 }
 :where(.onepage) .big a:active,
 :where(.onepage) .big a[aria-current] {background:rgba(255,255,255,.13)}
-:where(.onepage) .tog {position:absolute;inset:auto 0 0;height:54px;width:100%;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:700;border-radius:27px!important;outline-offset:-4px!important}
-:where(.onepage) .tog::before {content:'';position:absolute;inset:0;border-radius:22px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);opacity:0;transition:opacity .2s;pointer-events:none}
-:where(.onepage) .open .tog {inset:auto 7px 7px;width:auto;height:48px;border-radius:22px!important}
+:where(.onepage) .tog {position:absolute;inset:auto auto 0 0;height:54px;width:132px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:700;border-radius:27px!important;outline-offset:-4px!important}
+:where(.onepage) .tog::before {content:'';position:absolute;inset:0;border-radius:23px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);opacity:0;transition:opacity .2s;pointer-events:none}
+:where(.onepage) .open .tog {inset:auto 7px 7px;width:auto;height:48px;border-radius:23px!important}
 :where(.onepage) .open .tog::before {opacity:1}
 :where(.onepage) .lid {width:34px;height:27px;fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transform:translateY(-4px);transition:transform .5s var(--spring)}
 :where(.onepage) .up {transform-origin:16px 15px;transition:transform .5s var(--spring) .05s}
@@ -228,6 +224,17 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .open .lid {transform:none}
 :where(.onepage) .open .up {transform:scaleY(-1)}
 :where(.onepage) .open .ball {transform:none;transition:transform .5s var(--spring) .18s}
+/* Arts を見ている間だけ、メニューが横に伸びて、目の隣に「散らす」が出る。角は 外27 − すき間5 = 22 */
+:where(.onepage) .menu.arts:not(.open) {width:244px}
+:where(.onepage) #mix {position:absolute;right:5px;bottom:5px;height:44px;padding:0 15px 0 11px;border-radius:22px;display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;line-height:1;font-weight:700;background:rgba(255,255,255,.15);outline-offset:-3px!important;opacity:0;visibility:hidden;transform:translateX(14px) scale(.7);transition:opacity .14s,transform .2s,visibility 0s .2s}
+:where(.onepage) .menu.arts:not(.open) #mix {opacity:1;visibility:visible;transform:none;transition:opacity .22s .1s,transform .6s var(--spring) .08s}
+@media(hover:hover) {
+  :where(.onepage) #mix:hover {background:rgba(255,255,255,.24)}
+}
+@media(prefers-reduced-motion:reduce) {
+  :where(.onepage) #mix,
+  :where(.onepage) .menu.arts:not(.open) #mix {transform:none;transition:none}
+}
 @media(prefers-reduced-transparency:reduce) {
   :where(.onepage) .menu,
   :where(.onepage) .menu.open {background:var(--g);-webkit-backdrop-filter:none;backdrop-filter:none}

@@ -3,7 +3,10 @@ import type { CSSProperties } from "react";
 /** 開くときに順に出すための番号 */
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
 
-export function Menu() {
+export function Menu({ paintings }: { paintings: readonly { src: string }[] }) {
+  // 「散らす」のアイコンは 2・1・10 枚目の束
+  const fan = [1, 0, 9].map((i) => paintings[i % paintings.length]);
+
   return (
     <div className="menu" id="menu">
       <nav id="items" aria-label="メニュー" lang="ja">
@@ -48,6 +51,16 @@ export function Menu() {
     <path className="up" d="M3 13Q16 25.500 29 13M7.500 17.200L5 20.600M16 19.300V23.600M24.500 17.200L27 20.600"/>
     </svg>
     </button>
+      {/* Arts を見ている間だけ出る。出し入れは motion.ts */}
+      <button type="button" id="mix" lang="ja">
+        <span className="fan" aria-hidden="true">
+          {fan.map((p, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={p.src} alt="" />
+          ))}
+        </span>
+        散らす
+      </button>
     </div>
   );
 }

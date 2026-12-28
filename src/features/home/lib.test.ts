@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
+import { artsInView, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
 import { paintings } from "@/features/paintings/manifest";
 
 describe("period", () => {
@@ -187,4 +187,13 @@ test("outside: everything around the dialog up to body, except the cursors and w
   const page = node(".onepage", [node("main"), field, node(".bug"), node(".cur"), node(".menu"), node("was", [], true)]);
   const body = node("body", [node("script"), page, node("announcer")]);
   expect(outside(field, body).map((n) => n.name)).toEqual(["main", ".menu", "announcer"]);
+});
+
+test("「散らす」を出すのは、絵の列が画面の中ほどにある間だけ", () => {
+  const at = (top: number, bottom: number) => artsInView({ top, bottom }, 1000);
+  expect(at(100, 700)).toBe(true);
+  expect(at(599, 1199)).toBe(true);
+  expect(at(600, 1200)).toBe(false);
+  expect(at(-249, 351)).toBe(true);
+  expect(at(-250, 350)).toBe(false);
 });

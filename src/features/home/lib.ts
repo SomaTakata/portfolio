@@ -92,6 +92,10 @@ export function bugPose(v: {
   };
 }
 
+/** 「散らす」を出すのは、絵の列が画面の中ほどにある間だけ */
+export const artsInView = (gallery: { top: number; bottom: number }, viewportHeight: number) =>
+  gallery.top < viewportHeight * 0.6 && gallery.bottom > viewportHeight * 0.35;
+
 export const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 /** period ごとにくり返す位置のうち、画面（幅か高さ size）の真ん中に一番近いもの */
