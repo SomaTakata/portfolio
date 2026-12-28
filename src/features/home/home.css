@@ -170,6 +170,8 @@ html.ridden:has(.onepage) * {cursor:none!important}
 /* 「散らす」ボタンの絵3枚の束 */
 :where(.onepage) .bar #num {white-space:nowrap}
 :where(.onepage) .fan {position:relative;width:32px;height:24px}
+/* 束の絵は、登場の間は読まない（画面に固定のメニューにあるので、lazy でもすぐ読まれる） */
+.intro :where(.onepage) .fan img {display:none}
 :where(.onepage) .fan img {position:absolute;left:9px;top:2px;width:14px;height:20px;object-fit:cover;border-radius:1.5px;box-shadow:0 0 0 1px #fff;transform-origin:50% 110%;transition:transform .4s var(--spring)}
 :where(.onepage) .fan img:nth-child(1) {transform:translateX(-6px) rotate(-14deg)}
 :where(.onepage) .fan img:nth-child(3) {transform:translateX(6px) rotate(14deg)}

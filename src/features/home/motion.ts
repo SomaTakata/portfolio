@@ -11,6 +11,7 @@ import {
   dragTarget,
   introScroll,
   lidPaths,
+  needsPaintings,
   rideStep,
 } from "./lib";
 import { startScatter } from "./scatter";
@@ -44,6 +45,14 @@ export function startHome(page: HTMLElement): () => boolean {
   const slots = $$(".slot");
   const calm = matchMedia("(prefers-reduced-motion:reduce)");
   const sections = ["about", "works", "blog", "arts", "contacts"].map((id) => $(`#${id}`));
+
+  // 絵は HTML では lazy。登場の後（登場がなければ load の後）にまとめて読んで、Arts で待たせない
+  let asked = false;
+  const loadPaintings = () => {
+    if (asked) return;
+    asked = true;
+    for (const image of $$<HTMLImageElement>("#arts img, #mix img")) image.loading = "eager";
+  };
 
   // メニュー
   const mark = () => {
@@ -223,7 +232,10 @@ export function startHome(page: HTMLElement): () => boolean {
     });
     brand.style.transform = `translate(${x}px,${y}px) scale(${s})`;
     veil.classList.toggle("on", p === 1);
-    menu.classList.toggle("arts", artsInView(gal.getBoundingClientRect(), innerHeight));
+    const gallery = gal.getBoundingClientRect();
+    menu.classList.toggle("arts", artsInView(gallery, innerHeight));
+    // 読み終わる前に Arts へ来たら、待たずに読む
+    if (needsPaintings(location.hash, gallery, innerHeight)) loadPaintings();
   };
   let queued = 0;
   const ask = () => {
@@ -492,6 +504,10 @@ export function startHome(page: HTMLElement): () => boolean {
     });
   }
   fly();
+  if (!root.classList.contains("intro")) {
+    if (document.readyState === "complete") loadPaintings();
+    else listen("load", loadPaintings);
+  }
   const stopBloom = bloom();
 
   // 花が咲き、花だけが飛んで Soma の「o」になる。返り値は途中で止める関数
@@ -550,6 +566,7 @@ export function startHome(page: HTMLElement): () => boolean {
       end();
       stage.hidden = true;
       film?.release();
+      loadPaintings();
     };
 
     // 再読み込みは、いちばん上から。Chrome は manual にしても前の位置へ戻すことがある。

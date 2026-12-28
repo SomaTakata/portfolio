@@ -40,7 +40,7 @@ export function Arts({ paintings, notes }: { paintings: readonly Painting[]; not
                 <div className="sheet">
                   <button type="button" className="front" aria-expanded="false" aria-label={`絵 ${i + 1}。押すと裏が見えます`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.src} alt="" width={p.width} height={p.height} decoding="async" fetchPriority="low" />
+                    <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" decoding="async" fetchPriority="low" />
                   </button>
                   <div className="back" tabIndex={-1} inert>
                     <div className="linen">

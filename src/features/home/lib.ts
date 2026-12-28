@@ -223,3 +223,7 @@ export function introScroll(reloaded: boolean, scrollY: number): "land" | "top" 
   if (!reloaded) return "land";
   return scrollY > 0 ? "top" : "stay";
 }
+
+/** 絵を今すぐ読むか。ふだんは最初の画面と帯域を取り合わないように後で読む */
+export const needsPaintings = (hash: string, gallery: { top: number; bottom: number }, viewportHeight: number) =>
+  hash === "#arts" || (gallery.top < viewportHeight && gallery.bottom > 0);
