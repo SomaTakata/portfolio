@@ -513,6 +513,9 @@ export function startHome(page: HTMLElement): () => boolean {
   // 花が咲き、花だけが飛んで Soma の「o」になる。返り値は途中で止める関数
   function bloom(): () => void {
     const stage = $(".stage");
+    // head が始めた動画の取得。一度だけ使う（開発時の2回目や、戻ってきたときは自分で取る）
+    const early = window.__bloom;
+    window.__bloom = undefined;
     // head が再読み込みで止めた位置の復元を戻す。ブラウザは load の直後に復元するので、
     // その前に戻すと、早く飛ばした人が前の位置へ飛ばされる。少し後まで待つ
     const restore = () => {
@@ -524,6 +527,7 @@ export function startHome(page: HTMLElement): () => boolean {
       else window.addEventListener("load", auto, { once: true });
     };
     if (!root.classList.contains("intro")) {
+      early?.controller.abort();
       restore();
       stage.hidden = true;
       return () => {};
@@ -551,6 +555,7 @@ export function startHome(page: HTMLElement): () => boolean {
       over = true;
       clearTimeout(guard);
       download.abort();
+      early?.controller.abort();
       skip.abort();
       video.ontimeupdate = video.onended = video.onerror = null;
       video.pause();
@@ -637,9 +642,13 @@ export function startHome(page: HTMLElement): () => boolean {
     const sources = videoSources((type) => video.canPlayType(type));
     const load = async () => {
       try {
-        const response = await fetch(sources.shift()!, { signal: download.signal });
-        if (!response.ok) throw new Error(String(response.status));
-        const data = await response.arrayBuffer();
+        const src = sources.shift()!;
+        const get = async () => {
+          const response = await fetch(src, { signal: download.signal });
+          if (!response.ok) throw new Error(String(response.status));
+          return response.arrayBuffer();
+        };
+        const data = await (early?.src === src ? early.data : get());
         if (over) return;
         if (url) URL.revokeObjectURL(url);
         url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
@@ -662,6 +671,8 @@ export function startHome(page: HTMLElement): () => boolean {
     for (const type of ["pointerdown", "keydown", "wheel"] as const) {
       window.addEventListener(type, land, { passive: true, signal: skip.signal });
     }
+    // 回線が遅いと head が登場をやめる
+    window.addEventListener("intro:give-up", land, { signal: skip.signal });
     window.addEventListener(
       "scroll",
       () => {
