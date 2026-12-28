@@ -238,7 +238,7 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/site/icons/recruit.webp" alt="" />
       </div>
-      <Menu />
+      <Menu paintings={paintings} />
     </>
   );
 }

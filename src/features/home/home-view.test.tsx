@@ -30,12 +30,6 @@ describe("絵の裏", () => {
     expect(html).not.toContain("<h3");
     expect(html).not.toContain('class="note"');
   });
-  test("the scatter button shows the 2nd, 1st and 10th paintings", () => {
-    const html = render({});
-    expect(html).toContain(
-      '<button type="button" id="mix"><span class="fan" aria-hidden="true"><img src="/gallery-web/2.webp" alt=""/><img src="/gallery-web/1.webp" alt=""/><img src="/gallery-web/10.webp" alt=""/></span>散らす</button>',
-    );
-  });
   test("images load eagerly at low priority", () => {
     const html = render({});
     expect(html).not.toContain('loading="lazy"');
@@ -55,6 +49,15 @@ describe("HomeView", () => {
       '<div class="field" id="field" role="dialog" aria-modal="true" aria-label="散らばった絵" tabindex="-1" hidden="" lang="ja"><div class="word" aria-hidden="true">Arts</div><button type="button" id="unmix">もどす</button></div>',
     );
     expect(html.indexOf('id="field"')).toBeGreaterThan(html.indexOf("</main>"));
+  });
+  test("the scatter button sits in the menu after the toggle, not under the paintings", () => {
+    const bar = html.slice(html.indexOf('<div class="bar">'), html.indexOf('id="say"'));
+    expect(bar).not.toContain('id="mix"');
+    const menu = html.slice(html.indexOf('<div class="menu" id="menu">'));
+    expect(menu.indexOf('id="mix"')).toBeGreaterThan(menu.indexOf('id="tog"'));
+    expect(menu).toContain(
+      '</button><button type="button" id="mix" lang="ja"><span class="fan" aria-hidden="true"><img src="/gallery-web/2.webp" alt=""/><img src="/gallery-web/1.webp" alt=""/><img src="/gallery-web/10.webp" alt=""/></span>散らす</button></div>',
+    );
   });
   test("the flower for the cursor is there", () => {
     expect(html).toContain('class="bug" aria-hidden="true"');

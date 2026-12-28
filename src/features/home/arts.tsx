@@ -22,8 +22,6 @@ function Note({ text }: { text: string }) {
 
 export function Arts({ paintings, notes }: { paintings: readonly Painting[]; notes: PaintingNotes }) {
   const total = paintings.length;
-  // 「散らす」のアイコンは 2・1・10 枚目の束
-  const fan = [1, 0, 9].map((i) => paintings[i % total]);
 
   return (
     <section className="band" id="arts" lang="ja">
@@ -62,15 +60,6 @@ export function Arts({ paintings, notes }: { paintings: readonly Painting[]; not
       </div>
       <div className="bar">
         <span id="num">{`1 / ${total}`}</span>
-        <button type="button" id="mix">
-          <span className="fan" aria-hidden="true">
-            {fan.map((p, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={p.src} alt="" />
-            ))}
-          </span>
-          散らす
-        </button>
         <button type="button" id="prev" aria-label="前の絵">
           ←
         </button>
