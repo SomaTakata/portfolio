@@ -27,7 +27,7 @@ export const siteConfig: SiteConfig = {
     "frontend developer",
     "portfolio",
   ],
-  og: "https://somatakata.com/og.png",
+  og: "https://somatakata.com/og-v2.png",
   creator: {
     name: "soma-takata",
     url: "https://somatakata.com",

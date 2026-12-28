@@ -160,3 +160,66 @@ export function outside<T extends Branch<T>>(node: T, top: T): T[] {
   }
   return found;
 }
+
+/** まばたきの長さ（ms）。閉じる 95、閉じたまま 55、開く 230 */
+const CLOSE = 95;
+const HOLD = 55;
+const OPEN = 230;
+export const BLINK_MS = CLOSE + HOLD + OPEN;
+
+/** 押してから t ms たったときの閉じ具合（0 は開いている、1 は閉じきり） */
+export function blinkClose(t: number): number {
+  if (t <= 0) return 0;
+  if (t < CLOSE) return 1 - (1 - t / CLOSE) ** 2;
+  if (t < CLOSE + HOLD) return 1;
+  const q = Math.min(1, (t - CLOSE - HOLD) / OPEN);
+  return 1 - (q < 0.5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2);
+}
+
+/** 閉じ具合 c のまぶた。上まぶたが弧を描いて下りる。開いていれば null */
+export function lidPaths(c: number) {
+  if (c <= 0.01) return null;
+  const mix = (a: number, b: number) => a + (b - a) * c;
+  const x0 = 60;
+  const y0 = mix(214, 238);
+  const x1 = 404;
+  const y1 = mix(142, 222);
+  const cx = mix(214, 238);
+  const cy = mix(26, 372);
+  const lash = `M${x0} ${y0}Q${cx} ${cy} ${x1} ${y1}`;
+  // 閉じると、まつげが下に見える
+  const k = Math.max(0, (c - 0.6) / 0.4);
+  const at = (q: number) => [
+    (1 - q) ** 2 * x0 + 2 * q * (1 - q) * cx + q * q * x1,
+    (1 - q) ** 2 * y0 + 2 * q * (1 - q) * cy + q * q * y1,
+  ];
+  const hair = k
+    ? [
+        [0.24, -24, 30],
+        [0.5, 0, 42],
+        [0.76, 24, 30],
+      ]
+        .map(([q, dx, dy]) => {
+          const [x, y] = at(q);
+          return `M${x} ${y}l${dx * k} ${dy * k}`;
+        })
+        .join("")
+    : "";
+  return {
+    lash,
+    skin: `${lash}V-20H40Z`,
+    // 閉じるほど、まぶたの上に二重の線が出る
+    under: `M118 ${mix(150, 150)}Q${mix(230, 238)} ${mix(60, 226)} 352 ${mix(110, 140)}`,
+    underOpacity: Math.max(0, (c - 0.55) / 0.45),
+    hair,
+  };
+}
+
+/**
+ * 登場の間に 'scroll' が来たときにすること。操作なら先に wheel / pointerdown / keydown が来て終わるので、
+ * 再読み込みの登場で来るのは、ブラウザが前の位置へ戻したもの
+ */
+export function introScroll(reloaded: boolean, scrollY: number): "land" | "top" | "stay" {
+  if (!reloaded) return "land";
+  return scrollY > 0 ? "top" : "stay";
+}

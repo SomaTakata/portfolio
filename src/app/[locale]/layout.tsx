@@ -29,7 +29,7 @@ const baseMetadata: Metadata = {
       {
         url: siteConfig.og,
         width: 2400,
-        height: 1256,
+        height: 1260,
         alt: siteConfig.name,
       },
     ],
@@ -38,13 +38,13 @@ const baseMetadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: siteConfig.socials.x_jp,
+    site: "@soma_takata",
     title: siteConfig.title,
     description: siteConfig.description,
     images: {
       url: siteConfig.og,
       width: 2400,
-      height: 1256,
+      height: 1260,
       alt: siteConfig.name,
     },
   },

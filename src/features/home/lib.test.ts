@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { artsInView, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
+import { artsInView, BLINK_MS, blinkClose, introScroll, lidPaths, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
 import { paintings } from "@/features/paintings/manifest";
 
 describe("period", () => {
@@ -196,4 +196,45 @@ test("「散らす」を出すのは、絵の列が画面の中ほどにある�
   expect(at(600, 1200)).toBe(false);
   expect(at(-249, 351)).toBe(true);
   expect(at(-250, 350)).toBe(false);
+});
+
+describe("まばたき", () => {
+  test("開いているときは何も出さない", () => {
+    expect(lidPaths(0)).toBeNull();
+    expect(lidPaths(0.01)).toBeNull();
+  });
+  test("閉じきると、まぶたは下の弧まで下り、二重の線とまつげが出る", () => {
+    const paths = lidPaths(1)!;
+    expect(paths.lash).toBe("M60 238Q238 372 404 222");
+    expect(paths.skin).toBe("M60 238Q238 372 404 222V-20H40Z");
+    expect(paths.under).toBe("M118 150Q238 226 352 140");
+    expect(paths.underOpacity).toBeCloseTo(1);
+    expect(paths.hair.match(/M/g)).toHaveLength(3);
+  });
+  test("半分では、二重の線もまつげもまだない", () => {
+    const paths = lidPaths(0.5)!;
+    expect(paths.underOpacity).toBe(0);
+    expect(paths.hair).toBe("");
+  });
+  test("時間の始めと終わりは開いていて、間で閉じきる", () => {
+    expect(blinkClose(0)).toBe(0);
+    expect(blinkClose(-5)).toBe(0);
+    expect(blinkClose(95)).toBe(1);
+    expect(blinkClose(120)).toBe(1);
+    expect(blinkClose(150)).toBe(1);
+    expect(blinkClose(BLINK_MS)).toBe(0);
+    expect(blinkClose(BLINK_MS + 500)).toBe(0);
+    expect(blinkClose(47.5)).toBe(0.75);
+    expect(blinkClose(265)).toBeCloseTo(0.5);
+  });
+});
+
+describe("登場の間のスクロール", () => {
+  test("操作されたら、中身を出す", () => {
+    expect(introScroll(false, 300)).toBe("land");
+  });
+  test("再読み込みでは、ブラウザが位置を戻しただけなので、いちばん上へ返す", () => {
+    expect(introScroll(true, 3000)).toBe("top");
+    expect(introScroll(true, 0)).toBe("stay");
+  });
 });

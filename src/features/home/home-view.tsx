@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Arts } from "./arts";
 import { BLOG, JOBS, SKILLS, WORKS } from "./content";
-import { EyeDefs } from "./eye-defs";
+import { Eye, EyeDefs } from "./eye-defs";
 import { parsePhrases } from "./lib";
 import { Menu } from "./menu";
 import { PAINTING_NOTES } from "./painting-notes";
@@ -48,9 +48,7 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
             <span className="fl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/intro/flower-o-v1.webp" alt="" />
-              <svg>
-                <use href="#eye" />
-              </svg>
+              <Eye />
             </span>
           </span>
           <b className="m">m</b>
@@ -229,9 +227,7 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
         <i>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/intro/flower-o-v1.webp" alt="" />
-          <svg>
-            <use href="#eye" />
-          </svg>
+          <Eye />
         </i>
       </div>
       <div className="cur" aria-hidden="true">
