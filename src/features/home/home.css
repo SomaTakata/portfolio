@@ -52,7 +52,8 @@ html:has(.onepage) {scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 :where(.onepage) .bug i {display:block;position:relative;width:100%;height:100%;transition:transform .35s var(--spring),opacity .12s}
 :where(.onepage) .bug img,
 :where(.onepage) .bug svg {position:absolute;inset:0;width:100%;height:100%}
-:where(.onepage) .bug svg {transform-origin:50.4% 53.3%}
+:where(.onepage) .bug svg,
+:where(.onepage) .brand .fl svg {transform-origin:50.4% 53.3%}
 .away :where(.onepage) .bug {visibility:visible}
 .away :where(.onepage) .brand .fl {visibility:hidden}
 html.ridden:has(.onepage),

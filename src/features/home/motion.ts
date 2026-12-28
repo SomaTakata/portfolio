@@ -149,13 +149,19 @@ export function startHome(page: HTMLElement): () => boolean {
   );
   on(root, "pointerleave", () => bug.classList.add("gone"));
   // 押すとまばたき
-  listen("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || ride <= 0) return;
-    bug.querySelector("svg")!.animate(
+  const blink = (eye: Element) =>
+    eye.animate(
       [{ transform: "none" }, { transform: "scaleY(.06)", offset: 0.4 }, { transform: "scaleY(.06)", offset: 0.55 }, { transform: "none" }],
       { duration: 260, easing: "ease-in-out" },
     );
+  listen("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || ride <= 0) return;
+    blink(bug.querySelector("svg")!);
   });
+  // 縮んだ花は小さくて狙いにくいので、名前のどこを押してもまばたきする。
+  // click なので、指を置いただけやスクロールでは動かない
+  const eye = $(".brand .fl svg");
+  on(brand, "click", () => blink(eye));
   const fly = () => {
     wake();
     const { x, y, s, p } = brandShrink({
@@ -412,6 +418,7 @@ export function startHome(page: HTMLElement): () => boolean {
     cancelAnimationFrame(loop);
     cancelAnimationFrame(queued);
     bug.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    eye.getAnimations().forEach((animation) => animation.cancel());
     // 他のページに残すと、カーソルが消えたままになる
     root.classList.remove("intro", "away", "ridden");
     return introPending;
