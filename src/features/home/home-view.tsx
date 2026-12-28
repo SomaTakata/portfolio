@@ -32,7 +32,7 @@ function Company({ icon, href, name }: { icon: string; href: string; name: strin
 
 function Icon({ name, padded }: { name: string; padded?: boolean }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/site/icons/${name}.svg`} alt="" style={padded ? { padding: "1.5px" } : undefined} />;
+  return <img src={`/site/icons/${name}.svg`} alt="" loading="lazy" style={padded ? { padding: "1.5px" } : undefined} />;
 }
 
 /** /en と /ja の1ページ。動きは HomeMotion が id と class を手がかりに付ける */
@@ -60,7 +60,7 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
         <canvas width="1080" height="1920" />
         <div className="stem">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/intro/flower-stem-v1.webp" alt="" />
+          <img src="/intro/flower-stem-v2.webp" alt="" />
         </div>
       </div>
       <main id="home">
@@ -232,7 +232,7 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
       </div>
       <div className="cur" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/site/icons/recruit.webp" alt="" />
+        <img src="/site/icons/recruit.webp" alt="" loading="lazy" />
       </div>
       <Menu paintings={paintings} />
     </>

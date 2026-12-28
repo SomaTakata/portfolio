@@ -11,6 +11,7 @@ import {
   dragTarget,
   introScroll,
   lidPaths,
+  needsPaintings,
   rideStep,
 } from "./lib";
 import { startScatter } from "./scatter";
@@ -44,6 +45,14 @@ export function startHome(page: HTMLElement): () => boolean {
   const slots = $$(".slot");
   const calm = matchMedia("(prefers-reduced-motion:reduce)");
   const sections = ["about", "works", "blog", "arts", "contacts"].map((id) => $(`#${id}`));
+
+  // 絵は HTML では lazy。登場の後（登場がなければ load の後）にまとめて読んで、Arts で待たせない
+  let asked = false;
+  const loadPaintings = () => {
+    if (asked) return;
+    asked = true;
+    for (const image of $$<HTMLImageElement>("#arts img, #mix img")) image.loading = "eager";
+  };
 
   // メニュー
   const mark = () => {
@@ -223,7 +232,10 @@ export function startHome(page: HTMLElement): () => boolean {
     });
     brand.style.transform = `translate(${x}px,${y}px) scale(${s})`;
     veil.classList.toggle("on", p === 1);
-    menu.classList.toggle("arts", artsInView(gal.getBoundingClientRect(), innerHeight));
+    const gallery = gal.getBoundingClientRect();
+    menu.classList.toggle("arts", artsInView(gallery, innerHeight));
+    // 読み終わる前に Arts へ来たら、待たずに読む
+    if (needsPaintings(location.hash, gallery, innerHeight)) loadPaintings();
   };
   let queued = 0;
   const ask = () => {
@@ -492,11 +504,18 @@ export function startHome(page: HTMLElement): () => boolean {
     });
   }
   fly();
+  if (!root.classList.contains("intro")) {
+    if (document.readyState === "complete") loadPaintings();
+    else listen("load", loadPaintings);
+  }
   const stopBloom = bloom();
 
   // 花が咲き、花だけが飛んで Soma の「o」になる。返り値は途中で止める関数
   function bloom(): () => void {
     const stage = $(".stage");
+    // head が始めた動画の取得。一度だけ使う（開発時の2回目や、戻ってきたときは自分で取る）
+    const early = window.__bloom;
+    window.__bloom = undefined;
     // head が再読み込みで止めた位置の復元を戻す。ブラウザは load の直後に復元するので、
     // その前に戻すと、早く飛ばした人が前の位置へ飛ばされる。少し後まで待つ
     const restore = () => {
@@ -508,6 +527,7 @@ export function startHome(page: HTMLElement): () => boolean {
       else window.addEventListener("load", auto, { once: true });
     };
     if (!root.classList.contains("intro")) {
+      early?.controller.abort();
       restore();
       stage.hidden = true;
       return () => {};
@@ -535,6 +555,7 @@ export function startHome(page: HTMLElement): () => boolean {
       over = true;
       clearTimeout(guard);
       download.abort();
+      early?.controller.abort();
       skip.abort();
       video.ontimeupdate = video.onended = video.onerror = null;
       video.pause();
@@ -550,6 +571,7 @@ export function startHome(page: HTMLElement): () => boolean {
       end();
       stage.hidden = true;
       film?.release();
+      loadPaintings();
     };
 
     // 再読み込みは、いちばん上から。Chrome は manual にしても前の位置へ戻すことがある。
@@ -620,9 +642,13 @@ export function startHome(page: HTMLElement): () => boolean {
     const sources = videoSources((type) => video.canPlayType(type));
     const load = async () => {
       try {
-        const response = await fetch(sources.shift()!, { signal: download.signal });
-        if (!response.ok) throw new Error(String(response.status));
-        const data = await response.arrayBuffer();
+        const src = sources.shift()!;
+        const get = async () => {
+          const response = await fetch(src, { signal: download.signal });
+          if (!response.ok) throw new Error(String(response.status));
+          return response.arrayBuffer();
+        };
+        const data = await (early?.src === src ? early.data : get());
         if (over) return;
         if (url) URL.revokeObjectURL(url);
         url = URL.createObjectURL(new Blob([data], { type: "video/mp4" }));
@@ -645,6 +671,8 @@ export function startHome(page: HTMLElement): () => boolean {
     for (const type of ["pointerdown", "keydown", "wheel"] as const) {
       window.addEventListener(type, land, { passive: true, signal: skip.signal });
     }
+    // 回線が遅いと head が登場をやめる
+    window.addEventListener("intro:give-up", land, { signal: skip.signal });
     window.addEventListener(
       "scroll",
       () => {

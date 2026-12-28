@@ -56,7 +56,7 @@ export function Menu({ paintings }: { paintings: readonly { src: string }[] }) {
         <span className="fan" aria-hidden="true">
           {fan.map((p, i) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={p.src} alt="" />
+            <img key={i} src={p.src} alt="" loading="lazy" />
           ))}
         </span>
         散らす

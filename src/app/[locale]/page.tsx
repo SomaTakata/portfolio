@@ -5,7 +5,7 @@ import "@/features/home/home.css";
 import { paintings } from "@/features/paintings/manifest";
 import { orderPaintings } from "@/features/paintings/order";
 import { PAINTING_ORDER } from "@/features/paintings/painting-order";
-import { fontClassName } from "@/features/site/fonts";
+import { fontClassName } from "@/features/site/home-fonts";
 
 // /en と /ja は同じ1ページ。検索には /en にまとめる
 export const metadata: Metadata = {

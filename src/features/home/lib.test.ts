@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { artsInView, BLINK_MS, blinkClose, introScroll, lidPaths, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
+import { artsInView, BLINK_MS, blinkClose, introScroll, lidPaths, needsPaintings, brandShrink, bugPose, currentId, domain, dragTarget, mod, outside, parsePhrases, period, rideStep, scatterLayout, wrapNear } from "./lib";
 import { paintings } from "@/features/paintings/manifest";
 
 describe("period", () => {
@@ -237,4 +237,14 @@ describe("登場の間のスクロール", () => {
     expect(introScroll(true, 3000)).toBe("top");
     expect(introScroll(true, 0)).toBe("stay");
   });
+});
+
+test("絵をすぐ読むのは、Arts が画面にあるか、#arts を開いたとき", () => {
+  const far = { top: 4800, bottom: 5300 };
+  expect(needsPaintings("", far, 750)).toBe(false);
+  expect(needsPaintings("#works", far, 750)).toBe(false);
+  expect(needsPaintings("#arts", far, 750)).toBe(true);
+  expect(needsPaintings("", { top: 749, bottom: 1200 }, 750)).toBe(true);
+  expect(needsPaintings("", { top: -400, bottom: 1 }, 750)).toBe(true);
+  expect(needsPaintings("", { top: -900, bottom: -100 }, 750)).toBe(false);
 });

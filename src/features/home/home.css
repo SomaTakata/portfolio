@@ -12,7 +12,7 @@ html:has(.onepage) body {overflow-x:clip}
 :where(.onepage) {--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .5 .5 0 0 -.42'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");color-scheme:light;--ink:#111;--ink2:#3a3a3a;--sub:#6e6e6e;--line:#e8e8e8;--line2:#d2d2d2;--bg:#fff;--chip:#fff;--spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017,1.045 24.2%,1.043 27.4%,1.005 36.9%,.997 43%,1)}
 :where(.onepage) * {box-sizing:border-box;margin:0;padding:0;min-width:0}
 html:has(.onepage) {scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-:where(.onepage) {background:#fff;color:var(--ink);font:500 16px/1.95 var(--font-inter-tight),var(--font-zen-kaku),"Hiragino Sans",sans-serif;word-break:auto-phrase}
+:where(.onepage) {background:#fff;color:var(--ink);font:500 16px/1.95 var(--font-inter-tight),var(--font-zen-kaku-used),var(--font-zen-kaku),"Hiragino Sans",sans-serif;word-break:auto-phrase}
 :where(.onepage) ul {list-style:none}
 :where(.onepage) button {font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :where(.onepage) a {color:inherit}
@@ -170,6 +170,8 @@ html.ridden:has(.onepage) * {cursor:none!important}
 /* 「散らす」ボタンの絵3枚の束 */
 :where(.onepage) .bar #num {white-space:nowrap}
 :where(.onepage) .fan {position:relative;width:32px;height:24px}
+/* 束の絵は、登場の間は読まない（画面に固定のメニューにあるので、lazy でもすぐ読まれる） */
+.intro :where(.onepage) .fan img {display:none}
 :where(.onepage) .fan img {position:absolute;left:9px;top:2px;width:14px;height:20px;object-fit:cover;border-radius:1.5px;box-shadow:0 0 0 1px #fff;transform-origin:50% 110%;transition:transform .4s var(--spring)}
 :where(.onepage) .fan img:nth-child(1) {transform:translateX(-6px) rotate(-14deg)}
 :where(.onepage) .fan img:nth-child(3) {transform:translateX(6px) rotate(14deg)}
@@ -271,4 +273,4 @@ html.ridden:has(.onepage) * {cursor:none!important}
 
 /* 矢印は Inter Tight にない字。next/font の代替（Arial）が先に拾うので、試作と同じ書体を指定する */
 :where(.onepage) .bar #prev,
-:where(.onepage) .bar #next {font-family:var(--font-zen-kaku),sans-serif}
+:where(.onepage) .bar #next {font-family:var(--font-zen-kaku-used),var(--font-zen-kaku),sans-serif}

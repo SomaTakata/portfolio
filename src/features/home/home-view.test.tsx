@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Arts } from "./arts";
@@ -30,15 +31,29 @@ describe("絵の裏", () => {
     expect(html).not.toContain("<h3");
     expect(html).not.toContain('class="note"');
   });
-  test("images load eagerly at low priority", () => {
+  test("paintings wait in the HTML (lazy); the page turns them eager later", () => {
     const html = render({});
-    expect(html).not.toContain('loading="lazy"');
+    expect(html.match(/loading="lazy"/g)).toHaveLength(12);
     expect(html.match(/fetchPriority="low"|fetchpriority="low"/g)).toHaveLength(12);
   });
 });
 
 describe("HomeView", () => {
   const html = renderToStaticMarkup(<HomeView paintings={paintings} />);
+  test("only the two flowers of the intro compete for the first screen", () => {
+    const preloads = [...html.matchAll(/<link rel="preload" as="image" href="([^"]+)"/g)].map((m) => m[1]);
+    expect(preloads).toHaveLength(2);
+    for (const src of preloads) expect(src).toStartWith("/intro/");
+    const eager = (html.match(/<img [^>]*>/g) ?? []).filter((img) => !img.includes('loading="lazy"'));
+    for (const img of eager) expect(img).toContain('src="/intro/');
+  });
+  test("the stem is the re-encoded file with the same size (/intro is cached forever)", async () => {
+    expect(html).toContain('src="/intro/flower-stem-v2.webp"');
+    const file = Bun.file("public/intro/flower-stem-v2.webp");
+    expect(file.size).toBeLessThan(100 * 1024);
+    const { width, height, hasAlpha } = await sharp("public/intro/flower-stem-v2.webp").metadata();
+    expect([width, height, hasAlpha]).toEqual([734, 1334, true]);
+  });
   test("keeps the ids of the prototype", () => {
     for (const id of ["home", "about", "skills", "experience", "jobs", "works", "blog", "arts", "contacts", "brand", "spot", "menu", "tog", "lab", "items", "num", "mix", "prev", "next", "say", "field", "unmix"]) {
       expect(html).toContain(`id="${id}"`);
@@ -56,7 +71,7 @@ describe("HomeView", () => {
     const menu = html.slice(html.indexOf('<div class="menu" id="menu">'));
     expect(menu.indexOf('id="mix"')).toBeGreaterThan(menu.indexOf('id="tog"'));
     expect(menu).toContain(
-      '</button><button type="button" id="mix" lang="ja"><span class="fan" aria-hidden="true"><img src="/gallery-web/2.webp" alt=""/><img src="/gallery-web/1.webp" alt=""/><img src="/gallery-web/10.webp" alt=""/></span>散らす</button></div>',
+      '</button><button type="button" id="mix" lang="ja"><span class="fan" aria-hidden="true"><img src="/gallery-web/2.webp" alt="" loading="lazy"/><img src="/gallery-web/1.webp" alt="" loading="lazy"/><img src="/gallery-web/10.webp" alt="" loading="lazy"/></span>散らす</button></div>',
     );
   });
   test("both flowers have the eyelid for blinking", () => {
