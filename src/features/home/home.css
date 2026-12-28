@@ -165,11 +165,7 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .back::after {content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
 /* 「散らす」ボタン。絵3枚の束 */
 :where(.onepage) .bar #num {white-space:nowrap}
-:where(.onepage) .bar #mix {width:auto;border-radius:99px;padding:0 16px 0 14px;display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700}
-@media(max-width:359px) {
-  :where(.onepage) .bar .fan {display:none}
-  :where(.onepage) .bar #mix {padding:0 14px}
-}
+:where(.onepage) .bar #mix {width:auto;border-radius:99px;padding:0 14px 0 12px;display:flex;align-items:center;gap:9px;white-space:nowrap;font-size:14px;font-weight:700}
 :where(.onepage) .bar .fan {position:relative;width:32px;height:24px;margin:0}
 :where(.onepage) .fan img {position:absolute;left:9px;top:2px;width:14px;height:20px;object-fit:cover;border-radius:1.5px;box-shadow:0 0 0 1px #fff;transform-origin:50% 110%;transition:transform .4s var(--spring)}
 :where(.onepage) .fan img:nth-child(1) {transform:translateX(-6px) rotate(-14deg)}
@@ -192,9 +188,10 @@ html.ridden:has(.onepage) * {cursor:none!important}
 }
 :where(.onepage) #unmix {position:absolute;z-index:100;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:132px;height:54px;border-radius:27px;color:#fff;font-size:16px;font-weight:700;background:rgba(20,20,20,.86);box-shadow:0 0 0 1.5px rgba(255,255,255,.55),0 12px 24px -8px rgba(0,0,0,.32)}
 :where(.onepage) .slot img {display:block;width:100%;height:auto}
-:where(.onepage) .bar {width:var(--w);margin:14px auto 0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+/* 画面が低いと絵（--w）は細くなる。ボタンの列は、潰れない幅を必ず保つ */
+:where(.onepage) .bar {width:max(var(--w),284px);margin:14px auto 0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 :where(.onepage) .bar span {margin-right:auto}
-:where(.onepage) .bar button {width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:17px;line-height:1}
+:where(.onepage) .bar button {flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;font-size:17px;line-height:1}
 :where(.onepage) .bar button:hover {border-color:var(--line2)}
 :where(.onepage) .bar button:disabled {opacity:.3;cursor:default}
 /* ふくらむメニュー */
