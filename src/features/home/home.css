@@ -147,7 +147,7 @@ html.ridden:has(.onepage) * {cursor:none!important}
 :where(.onepage) .back {position:absolute;inset:0;transform:rotateY(180deg) translateZ(calc(var(--d)/2));visibility:hidden;cursor:pointer;outline:0;text-align:left;padding:var(--f);--f:clamp(15px,calc(var(--w)*.062),24px);
  background:linear-gradient(#0000 calc(50% - .5px),#0000001f 0 calc(50% + .5px),#0000 0) 0 0/var(--f) var(--f) no-repeat,#e3cfab}
 :where(.onepage) .back::before {content:"";position:absolute;inset:0;background:#d8c199;clip-path:polygon(0 0,var(--f) var(--f),var(--f) calc(100% - var(--f)),0 100%,0 0,100% 0,calc(100% - var(--f)) var(--f),calc(100% - var(--f)) calc(100% - var(--f)),100% 100%,100% 0)}
-:where(.onepage) .linen {position:relative;height:100%;overflow-y:auto;overscroll-behavior:contain;padding:20px 18px;display:flex;flex-direction:column;color:#2b241a;box-shadow:inset 0 5px 9px -5px #4a35106b,inset 5px 0 9px -5px #4a351047;
+:where(.onepage) .linen {position:relative;height:100%;overflow-y:auto;overscroll-behavior-y:contain;padding:20px 18px;display:flex;flex-direction:column;color:#2b241a;box-shadow:inset 0 5px 9px -5px #4a35106b,inset 5px 0 9px -5px #4a351047;
  background:repeating-linear-gradient(0deg,#8a6f3f0b 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#8a6f3f0b 0 1px,#0000 1px 3px),#f3ecdd}
 :where(.onepage) .linen .no {font-size:14px;line-height:1.4;font-weight:700;color:#75654a}
 :where(.onepage) .linen h3 {font-size:22px;line-height:1.4;margin:6px 0 10px}
