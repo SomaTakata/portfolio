@@ -294,6 +294,8 @@ export function startHome(page: HTMLElement): () => boolean {
     front: slot.querySelector<HTMLElement>(".front")!,
     back: slot.querySelector<HTMLElement>(".back")!,
     edges: [...slot.querySelectorAll<HTMLElement>(".edge")],
+    // 見える面になったらフォーカスを移す先
+    target: null as HTMLElement | null,
   }));
   type Spin = (typeof spins)[number];
   // 角度に合わせて、見える面・厚み・影を決める
@@ -308,6 +310,11 @@ export function startHome(page: HTMLElement): () => boolean {
     o.front.style.visibility = behind ? "hidden" : "visible";
     o.back.style.visibility = behind ? "visible" : "hidden";
     for (const edge of o.edges) edge.style.visibility = flat ? "hidden" : "visible";
+    // 隠れた面にはフォーカスできないので、見えてから移す
+    if (o.target && o.target === (behind ? o.back : o.front)) {
+      o.target.focus({ preventScroll: true });
+      o.target = null;
+    }
   };
   // 目標の角度までばねで回す
   const run = (o: Spin) => {
@@ -344,8 +351,8 @@ export function startHome(page: HTMLElement): () => boolean {
     o.back.inert = !value;
     o.front.inert = value;
     o.front.setAttribute("aria-expanded", String(value));
+    o.target = focus ? (value ? o.back : o.front) : null;
     run(o);
-    if (focus) (value ? o.back : o.front).focus({ preventScroll: true });
   };
   const face = () => slots.forEach((slot, i) => slot.classList.contains("flip") && turn(i, false));
   // 左半分を押したら -1。キーで押したときは 1
