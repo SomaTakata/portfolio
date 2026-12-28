@@ -1,7 +1,8 @@
 import { flowerFlight } from "@/features/intro/flight";
 import { videoSources } from "@/features/intro/video-sources";
 import { cutout } from "./cutout";
-import { brandShrink, bugPose, currentId, rideStep } from "./lib";
+import { brandShrink, bugPose, currentId, dragTarget, rideStep } from "./lib";
+import { startScatter } from "./scatter";
 
 /**
  * トップページの動き。サーバーが出した要素を直接動かす。
@@ -149,13 +150,19 @@ export function startHome(page: HTMLElement): () => boolean {
   );
   on(root, "pointerleave", () => bug.classList.add("gone"));
   // 押すとまばたき
-  listen("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || ride <= 0) return;
-    bug.querySelector("svg")!.animate(
+  const blink = (eye: Element) =>
+    eye.animate(
       [{ transform: "none" }, { transform: "scaleY(.06)", offset: 0.4 }, { transform: "scaleY(.06)", offset: 0.55 }, { transform: "none" }],
       { duration: 260, easing: "ease-in-out" },
     );
+  listen("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || ride <= 0) return;
+    blink(bug.querySelector("svg")!);
   });
+  // 縮んだ花は小さくて狙いにくいので、名前のどこを押してもまばたきする。
+  // click なので、指を置いただけやスクロールでは動かない
+  const eye = $(".brand .fl svg");
+  on(brand, "click", () => blink(eye));
   const fly = () => {
     wake();
     const { x, y, s, p } = brandShrink({
@@ -190,73 +197,241 @@ export function startHome(page: HTMLElement): () => boolean {
   const paint = () => {
     const x = gal.scrollLeft / step();
     const n = at();
-    slots.forEach((s, i) => {
-      s.style.setProperty("--z", String(1 - 0.12 * Math.min(1, Math.abs(i - x))));
-      // 文のない絵は、真ん中にあるときは押せるように見せない
-      s.classList.toggle("mid", i === n);
-    });
+    slots.forEach((s, i) => s.style.setProperty("--z", String(1 - 0.12 * Math.min(1, Math.abs(i - x)))));
     num.textContent = `${n + 1} / ${slots.length}`;
     prev.disabled = !n;
     next.disabled = n === slots.length - 1;
   };
-  const to = (i: number) =>
-    gal.scrollTo({
-      left: Math.max(0, Math.min(slots.length - 1, i)) * step(),
-      behavior: calm.matches ? "instant" : "smooth",
-    });
-  // 真ん中の絵を押すと裏返って、題名と想いが読める。文のある絵だけに裏がある
-  const turn = (slot: HTMLElement, value: boolean, focus = false) => {
-    const front = slot.querySelector<HTMLElement>(".front")!;
-    const back = slot.querySelector<HTMLElement>(".back");
-    if (!back) return;
-    slot.classList.toggle("flip", value);
-    back.inert = !value;
-    front.inert = value;
-    front.setAttribute("aria-expanded", String(value));
-    if (focus) (value ? back : front).focus({ preventScroll: true });
-  };
-  let settle: ReturnType<typeof setTimeout>;
+  // goal は行き先の番号。動いている途中に続けて押しても、押した数だけ進む
+  let goal = 0;
   let last = 0;
+  let settling: ReturnType<typeof setTimeout>;
+  // マウスでつかんでいる間の状態
+  let held: { x: number; left: number; from: number; v: number; px: number; pt: number } | null = null;
+  let dragged = false;
+  const to = (i: number) => {
+    goal = Math.max(0, Math.min(slots.length - 1, i));
+    if (goal !== last) face();
+    gal.scrollTo({ left: goal * step(), behavior: calm.matches ? "instant" : "smooth" });
+    settle();
+  };
+  const settle = () => {
+    clearTimeout(settling);
+    settling = setTimeout(() => {
+      if (held) return;
+      gal.classList.remove("drag");
+      goal = at();
+      if (goal === last) return;
+      last = goal;
+      face();
+      $("#say").textContent = `絵 ${last + 1} / ${slots.length}`;
+    }, 180);
+  };
   on(
     gal,
     "scroll",
     () => {
       paint();
-      clearTimeout(settle);
-      settle = setTimeout(() => {
-        if (at() === last) return;
-        last = at();
-        slots.forEach((s) => s.classList.contains("flip") && turn(s, false));
-        $("#say").textContent = `絵 ${last + 1} / ${slots.length}`;
-      }, 250);
+      settle();
     },
     { passive: true },
   );
+
+  // マウスでつかんで送る（指は元のスクロールのまま）
+  on(gal, "dragstart", (e) => e.preventDefault());
+  on(gal, "pointerdown", (e) => {
+    dragged = false;
+    if (e.pointerType !== "mouse" || e.button) return;
+    held = { x: e.clientX, left: gal.scrollLeft, from: at(), v: 0, px: e.clientX, pt: e.timeStamp };
+  });
+  listen("pointermove", (e) => {
+    if (!held) return;
+    const d = e.clientX - held.x;
+    if (!dragged) {
+      if (Math.abs(d) < 6) return;
+      // 裏の文を選んでいるときは送らない
+      if ((e.target as Element).closest?.(".linen") && String(getSelection())) {
+        held = null;
+        return;
+      }
+      dragged = true;
+      gal.classList.add("drag");
+      face();
+    }
+    const dt = Math.max(1, e.timeStamp - held.pt);
+    held.v = 0.6 * held.v + (0.4 * (held.px - e.clientX)) / dt;
+    held.px = e.clientX;
+    held.pt = e.timeStamp;
+    gal.scrollLeft = held.left - d;
+  });
+  const drop = (e: PointerEvent) => {
+    if (!held) return;
+    const h = held;
+    held = null;
+    if (dragged) to(dragTarget({ from: h.from, position: gal.scrollLeft / step(), velocity: h.v, idle: e.timeStamp - h.pt }));
+  };
+  listen("pointerup", drop);
+  listen("pointercancel", drop);
+  on(
+    gal,
+    "click",
+    (e) => {
+      if (!dragged) return;
+      dragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    { capture: true },
+  );
+
+  // 真ん中の絵を押すと、キャンバスごと回って裏が見える。押した側が奥へ行く。途中で押しても続きから回る
+  const spins = slots.map((slot) => ({
+    a: 0,
+    v: 0,
+    goal: 0,
+    id: 0,
+    sheet: slot.querySelector<HTMLElement>(".sheet")!,
+    front: slot.querySelector<HTMLElement>(".front")!,
+    back: slot.querySelector<HTMLElement>(".back")!,
+    edges: [...slot.querySelectorAll<HTMLElement>(".edge")],
+    // 見える面になったらフォーカスを移す先
+    target: null as HTMLElement | null,
+  }));
+  type Spin = (typeof spins)[number];
+  // 角度に合わせて、見える面・厚み・影を決める
+  const pose = (o: Spin) => {
+    const r = (o.a * Math.PI) / 180;
+    const sin = Math.abs(Math.sin(r));
+    const behind = Math.cos(r) < 0;
+    const flat = sin < 0.002;
+    o.sheet.style.transform =
+      flat && !behind ? "" : `translateZ(${-sin * o.sheet.offsetWidth * 0.55}px) rotateY(${o.a}deg)`;
+    o.sheet.style.setProperty("--sh", (sin * 0.3).toFixed(3));
+    o.front.style.visibility = behind ? "hidden" : "visible";
+    o.back.style.visibility = behind ? "visible" : "hidden";
+    for (const edge of o.edges) edge.style.visibility = flat ? "hidden" : "visible";
+    // 隠れた面にはフォーカスできないので、見えてから移す
+    if (o.target && o.target === (behind ? o.back : o.front)) {
+      o.target.focus({ preventScroll: true });
+      o.target = null;
+    }
+  };
+  // 目標の角度までばねで回す
+  const run = (o: Spin) => {
+    if (calm.matches) {
+      o.a = o.goal;
+      o.v = 0;
+      pose(o);
+      return;
+    }
+    if (o.id) return;
+    let was = performance.now();
+    const frame = (now: number) => {
+      const dt = Math.min(0.032, (now - was) / 1000);
+      was = now;
+      for (let k = 0; k < 4; k++) {
+        o.v += (((o.goal - o.a) * 62 - o.v * 12.2) * dt) / 4;
+        o.a += (o.v * dt) / 4;
+      }
+      if (Math.abs(o.goal - o.a) < 0.08 && Math.abs(o.v) < 1) {
+        o.a = o.goal % 360;
+        o.goal = o.a;
+        o.v = 0;
+        o.id = 0;
+      } else o.id = requestAnimationFrame(frame);
+      pose(o);
+    };
+    o.id = requestAnimationFrame(frame);
+  };
+  const turn = (i: number, value: boolean, focus = false, dir = 1) => {
+    const o = spins[i];
+    slots[i].classList.toggle("flip", value);
+    gal.classList.toggle("read", !!gal.querySelector(".flip"));
+    o.goal = value ? Math.round(o.a / 360) * 360 + 180 * dir : Math.round((o.goal + 180 * dir) / 360) * 360;
+    o.back.inert = !value;
+    o.front.inert = value;
+    o.front.setAttribute("aria-expanded", String(value));
+    o.target = focus ? (value ? o.back : o.front) : null;
+    run(o);
+  };
+  const face = () => slots.forEach((slot, i) => slot.classList.contains("flip") && turn(i, false));
+  // 左半分を押したら -1。キーで押したときは 1
+  const side = (e: MouseEvent, el: Element) => {
+    const box = el.getBoundingClientRect();
+    return e.detail && e.clientX < box.left + box.width / 2 ? -1 : 1;
+  };
   slots.forEach((slot, i) => {
-    on(slot.querySelector<HTMLElement>(".front")!, "click", () => (at() === i ? turn(slot, true, true) : to(i)));
-    const back = slot.querySelector<HTMLElement>(".back");
-    if (!back) return;
-    on(back, "click", () => {
-      if (!String(getSelection())) turn(slot, false, true);
+    const { front, back } = spins[i];
+    on(front, "click", (e) => (at() === i ? turn(i, true, true, side(e, slot)) : to(i)));
+    on(back, "click", (e) => {
+      if (!String(getSelection())) turn(i, false, true, side(e, slot));
     });
     on(back, "keydown", (e) => {
       if (!["Escape", "Enter", " "].includes(e.key)) return;
       e.preventDefault();
       e.stopPropagation();
-      turn(slot, false, true);
+      turn(i, false, true);
     });
   });
+  // 初めて見えたとき、最初の絵が少しだけ振り向いて、裏があると知らせる
+  let peek: ReturnType<typeof setTimeout>;
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries[0].isIntersecting) return;
+      seen.disconnect();
+      const o = spins[0];
+      if (calm.matches || at() || o.goal || o.id) return;
+      peek = setTimeout(() => {
+        if (o.id || o.goal || at()) return;
+        o.v = -190;
+        run(o);
+      }, 350);
+    },
+    { threshold: 0.75 },
+  );
+  seen.observe(slots[0]);
   on(gal, "keydown", (e) => {
     const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (d) {
       e.preventDefault();
-      to(at() + d);
+      to(goal + d);
     }
   });
-  on(prev, "click", () => to(at() - 1));
-  on(next, "click", () => to(at() + 1));
+  on(prev, "click", () => to(goal - 1));
+  on(next, "click", () => to(goal + 1));
   listen("resize", paint);
   paint();
+  const stopScatter = startScatter(page, {
+    slots,
+    leave: () => {
+      face();
+      return at();
+    },
+    jump: (i) => {
+      last = goal = i;
+      gal.classList.add("drag");
+      gal.scrollTo({ left: i * step(), behavior: "instant" });
+      paint();
+      settle();
+    },
+  });
+  // 裏返しを止めて、サーバーが出した形に戻す
+  const stopGallery = () => {
+    seen.disconnect();
+    clearTimeout(peek);
+    clearTimeout(settling);
+    gal.classList.remove("drag", "read");
+    spins.forEach((o, i) => {
+      cancelAnimationFrame(o.id);
+      slots[i].classList.remove("flip");
+      slots[i].style.removeProperty("--z");
+      o.sheet.removeAttribute("style");
+      for (const el of [o.front, o.back, ...o.edges]) el.style.removeProperty("visibility");
+      o.front.inert = false;
+      o.back.inert = true;
+      o.front.setAttribute("aria-expanded", "false");
+    });
+  };
 
   if (location.hash && location.hash !== "#home") {
     // 文字の読み込みで高さが変わるので、触られていなければ読み込み後に位置を合わせ直す
@@ -332,6 +507,8 @@ export function startHome(page: HTMLElement): () => boolean {
       if (over || flying) return;
       flying = true;
       clearTimeout(guard);
+      // 飛ぶ動きが止まっても、中身は必ず出す
+      guard = setTimeout(land, 3000);
       video.pause();
       const box = flower.getBoundingClientRect();
       const { scale: q, dx, dy } = flowerFlight(stage.getBoundingClientRect(), box);
@@ -408,10 +585,12 @@ export function startHome(page: HTMLElement): () => boolean {
     const introPending = root.classList.contains("intro");
     controller.abort();
     stopBloom();
-    clearTimeout(settle);
+    stopScatter();
+    stopGallery();
     cancelAnimationFrame(loop);
     cancelAnimationFrame(queued);
     bug.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
+    eye.getAnimations().forEach((animation) => animation.cancel());
     // 他のページに残すと、カーソルが消えたままになる
     root.classList.remove("intro", "away", "ridden");
     return introPending;

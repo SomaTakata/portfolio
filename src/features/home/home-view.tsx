@@ -216,6 +216,15 @@ export function HomeView({ paintings }: { paintings: readonly Painting[] }) {
           </div>
         </section>
       </main>
+      {/* 散らばった絵。中の絵は scatter.ts が作る */}
+      <div className="field" id="field" role="dialog" aria-modal="true" aria-label="散らばった絵" tabIndex={-1} hidden lang="ja">
+        <div className="word" aria-hidden="true">
+          Arts
+        </div>
+        <button type="button" id="unmix">
+          もどす
+        </button>
+      </div>
       <div className="bug" aria-hidden="true">
         <i>
           {/* eslint-disable-next-line @next/next/no-img-element */}

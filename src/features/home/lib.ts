@@ -91,3 +91,68 @@ export function bugPose(v: {
     rotate: 360 * e,
   };
 }
+
+export const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+/** period ごとにくり返す位置のうち、画面（幅か高さ size）の真ん中に一番近いもの */
+export const wrapNear = (value: number, size: number, period: number) =>
+  mod(value - size / 2 + period / 2, period) - period / 2 + size / 2;
+
+/** マウスのドラッグを離したときの行き先の番号。位置は番号の単位、velocity は px/ms、idle は止まっていた ms */
+export function dragTarget(v: { from: number; position: number; velocity: number; idle: number }): number {
+  const velocity = v.idle > 90 ? 0 : v.velocity;
+  const moved = v.position - v.from;
+  const n = Math.round(v.position + Math.max(-1.6, Math.min(1.6, velocity * 0.45)));
+  return n === v.from && Math.abs(moved) > 0.12 ? n + Math.sign(moved) : n;
+}
+
+/** 乱数の代わりに番号から決める（0 以上 1 未満）。並びは毎回同じ */
+export function noise(i: number, seed: number): number {
+  const v = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** 散らばった絵の並び。ratios は幅 ÷ 高さ。W と H ごとに同じ並びをくり返す */
+export function scatterLayout(ratios: number[], width: number, height: number) {
+  const wide = width > height;
+  const cols = wide ? 7 : 6;
+  let rows = wide ? 4 : 5;
+  // 絵が増えて升が足りなければ段を足す。11 の倍数だと下の飛ばし置きが重なる
+  while (cols * rows < ratios.length || (cols * rows) % 11 === 0) rows++;
+  const base = width < 701 ? Math.min(150, width * 0.36) : Math.min(250, width * 0.155);
+  const tall = base * 1.42;
+  const cw = Math.max(base * 1.42, (width + base * 1.3) / cols);
+  const ch = Math.max(tall * 1.24, (height + tall * 1.2) / rows);
+  const places = ratios.map((r, i) => {
+    // 升目に1枚ずつ。隣どうしが元の並びにならないよう飛ばして置く
+    const cell = (i * 11 + 3) % (cols * rows);
+    const col = cell % cols;
+    const row = (cell / cols) | 0;
+    const w = base * (0.82 + 0.36 * noise(i, 1)) * (r > 1 ? 1.12 : 1);
+    const h = w / r;
+    return {
+      cell,
+      w,
+      h,
+      x: (col + 0.5) * cw + (noise(i, 2) - 0.5) * Math.max(0, cw - w) * 0.7,
+      y: (row + 0.5) * ch + ((col % 2) - 0.5) * ch * 0.36 + (noise(i, 3) - 0.5) * Math.max(0, ch - h) * 0.6,
+    };
+  });
+  return { W: cw * cols, H: ch * rows, places };
+}
+
+type Branch<T> = { inert: boolean; parentElement: T | null; children: ArrayLike<unknown>; matches: (selector: string) => boolean };
+
+/**
+ * node の外にあるもの全部（top まで登った各段の兄弟）。inert にする相手。
+ * カーソルの花と会社のアイコンは残す。初めから inert のものは、戻すときに壊さないよう入れない
+ */
+export function outside<T extends Branch<T>>(node: T, top: T): T[] {
+  const found: T[] = [];
+  for (let el = node; el !== top && el.parentElement; el = el.parentElement) {
+    for (const other of Array.from(el.parentElement.children as ArrayLike<T>)) {
+      if (other !== el && !other.inert && !other.matches(".bug,.cur,script,style")) found.push(other);
+    }
+  }
+  return found;
+}

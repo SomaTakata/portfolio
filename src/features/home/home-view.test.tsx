@@ -3,49 +3,58 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Arts } from "./arts";
 import { HomeView } from "./home-view";
 import type { PaintingNotes } from "./painting-notes";
-import { PAINTING_NOTES } from "./painting-notes";
 
-const paintings = [1, 2, 3].map((n) => ({ src: `/gallery-web/${n}.webp`, width: 500, height: 700 }));
+const paintings = Array.from({ length: 12 }, (_, i) => ({ src: `/gallery-web/${i + 1}.webp`, width: 500, height: 700 }));
 const render = (notes: PaintingNotes) => renderToStaticMarkup(<Arts paintings={paintings} notes={notes} />);
+const count = (html: string, part: string) => html.split(part).length - 1;
 
-describe("絵の裏の出し分け", () => {
-  test("no text: nothing flips, no button, no hint, no placeholder", () => {
+describe("絵の裏", () => {
+  test("every painting is a button and has a back, even without text", () => {
     const html = render({});
-    expect(html.match(/<div class="front">/g)).toHaveLength(3);
-    expect(html).not.toContain('class="front" aria');
-    expect(html).not.toContain('class="back"');
-    expect(html).not.toContain("押す");
-    expect(html).not.toContain("ここに入ります");
-    expect(html).toContain('alt="絵 2"');
-  });
-  test("only the painting with text flips, and the hint appears", () => {
-    const html = render({ 2: { note: "夜に描いた。" } });
-    expect(html.match(/<button type="button" class="front"/g)).toHaveLength(1);
-    expect(html.match(/class="back"/g)).toHaveLength(1);
-    expect(html).toContain("夜に描いた。");
-    expect(html).toContain("押すと裏が読めます");
+    expect(count(html, '<button type="button" class="front" aria-expanded="false"')).toBe(12);
+    expect(html).toContain('aria-label="絵 2。押すと裏が見えます"');
+    expect(count(html, '<div class="back" tabindex="-1" inert=""><div class="linen">')).toBe(12);
+    expect(html).toContain('<div class="linen"><p class="no">2</p><p class="sign">Soma</p></div></div><i class="edge"></i><i class="edge"></i>');
     expect(html).not.toContain("<h3");
-    expect(html).not.toContain("タイトル</");
+    expect(html).not.toContain('class="note"');
+    expect(html).not.toContain("押すと裏が読めます");
+  });
+  test("number, title, note with line breaks and places to fold", () => {
+    const html = render({ 2: { title: "夜の駅", note: "帰り道に、見た色。\nまた/明日。" } });
+    expect(html).toContain(
+      '<p class="no">2</p><h3>夜の駅</h3><p class="note">帰り道に、<wbr/>見た色。\nまた<wbr/>明日。</p><p class="sign">Soma</p>',
+    );
   });
   test("blank strings count as no text", () => {
-    expect(render({ 1: { title: " ", note: "" } })).not.toContain('class="back"');
+    const html = render({ 1: { title: " ", note: "" } });
+    expect(html).not.toContain("<h3");
+    expect(html).not.toContain('class="note"');
   });
-  test("nothing is written yet", () => {
-    expect(Object.keys(PAINTING_NOTES)).toHaveLength(0);
+  test("the scatter button shows the 2nd, 1st and 10th paintings", () => {
+    const html = render({});
+    expect(html).toContain(
+      '<button type="button" id="mix"><span class="fan" aria-hidden="true"><img src="/gallery-web/2.webp" alt=""/><img src="/gallery-web/1.webp" alt=""/><img src="/gallery-web/10.webp" alt=""/></span>散らす</button>',
+    );
   });
   test("images load eagerly at low priority", () => {
     const html = render({});
     expect(html).not.toContain('loading="lazy"');
-    expect(html.match(/fetchPriority="low"|fetchpriority="low"/g)).toHaveLength(3);
+    expect(html.match(/fetchPriority="low"|fetchpriority="low"/g)).toHaveLength(12);
   });
 });
 
 describe("HomeView", () => {
   const html = renderToStaticMarkup(<HomeView paintings={paintings} />);
   test("keeps the ids of the prototype", () => {
-    for (const id of ["home", "about", "skills", "experience", "jobs", "works", "blog", "arts", "contacts", "brand", "spot", "menu", "tog", "lab", "items", "num", "prev", "next", "say"]) {
+    for (const id of ["home", "about", "skills", "experience", "jobs", "works", "blog", "arts", "contacts", "brand", "spot", "menu", "tog", "lab", "items", "num", "mix", "prev", "next", "say", "field", "unmix"]) {
       expect(html).toContain(`id="${id}"`);
     }
+  });
+  test("the scattered paintings are a closed dialog outside the page", () => {
+    expect(html).toContain(
+      '<div class="field" id="field" role="dialog" aria-modal="true" aria-label="散らばった絵" tabindex="-1" hidden="" lang="ja"><div class="word" aria-hidden="true">Arts</div><button type="button" id="unmix">もどす</button></div>',
+    );
+    expect(html.indexOf('id="field"')).toBeGreaterThan(html.indexOf("</main>"));
   });
   test("the flower for the cursor is there", () => {
     expect(html).toContain('class="bug" aria-hidden="true"');
